@@ -83,9 +83,10 @@ jobs:
     - name: Verify formatting
       run: dotnet format ${{ env.Solution_Name }} --verify-no-changes --no-restore
 
-    # Build the solution
+    # Build the solution. Compact XAML helper names (Avalonia's Release default since 12.2) contain
+    # control characters that coverlet cannot write into Cobertura XML, so CI turns them off.
     - name: Build
-      run: dotnet build ${{ env.Solution_Name }} --configuration ${{ matrix.configuration }} --no-restore
+      run: dotnet build ${{ env.Solution_Name }} --configuration ${{ matrix.configuration }} --no-restore -p:AvaloniaXamlIlCompactHelperNames=false
 
     # Execute all unit tests in the solution and collect code coverage (Cobertura, via coverlet).
     # Runs on both legs: tests that touch the filesystem build their paths through Fakes/TestPaths
@@ -165,8 +166,9 @@ jobs:
     - name: Verify formatting
       run: dotnet format ${{ env.Solution_Name }} --verify-no-changes --no-restore
 
+    # Same coverage-safe XAML helper names as the gating job.
     - name: Build
-      run: dotnet build ${{ env.Solution_Name }} --configuration ${{ matrix.configuration }} --no-restore
+      run: dotnet build ${{ env.Solution_Name }} --configuration ${{ matrix.configuration }} --no-restore -p:AvaloniaXamlIlCompactHelperNames=false
 
     # Two things the other legs cannot exercise: PathComparison returns Ordinal while the default APFS
     # volume is case-insensitive, and UseShellExecute hands its target to `open` rather than throwing.
