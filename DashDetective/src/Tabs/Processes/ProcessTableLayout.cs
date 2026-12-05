@@ -35,15 +35,21 @@ public static class ProcessTableLayout {
     /// scrolls horizontally. Order-independent — the same columns are present either way. Shares
     /// <see cref="WeightedRowLayout.RequiredWidth"/> with the widget board, so one piece of arithmetic
     /// answers "does this weighted row still fit".</summary>
-    public static double MinTableWidth { get; } = RequiredWidth();
+    public static double MinTableWidth { get; } = RequiredWidth(1);
 
-    private static double RequiredWidth() {
+    /// <summary>The same floor at <paramref name="textScale"/>. Only the column minimums scale — they are
+    /// widths of text, which grows with the Text size — and the gaps between columns stay put. An unusable
+    /// scale reads as 100 %.</summary>
+    public static double MinTableWidthAt(double textScale) =>
+        RequiredWidth(double.IsFinite(textScale) && textScale > 0 ? textScale : 1);
+
+    private static double RequiredWidth(double textScale) {
         var order = ProcessColumns.DefaultOrder;
         var weights = new double[order.Count];
         var minimums = new double[order.Count];
         for (var i = 0; i < order.Count; i++) {
             weights[i] = ProcessColumns.WeightOf(order[i]);
-            minimums[i] = ProcessColumns.MinWidthOf(order[i]);
+            minimums[i] = ProcessColumns.MinWidthOf(order[i]) * textScale;
         }
 
         return WeightedRowLayout.RequiredWidth(weights, minimums) + Spacing * (order.Count - 1);
