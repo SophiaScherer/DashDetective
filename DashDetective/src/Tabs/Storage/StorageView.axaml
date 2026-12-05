@@ -172,7 +172,7 @@
             <!-- ===== Partitions table. BreakBefore starts a row here, which is what keeps the drives a
                  band of their own on arrival; past that the board packs the page as it fits. -->
             <DataTemplate DataType="vm:PartitionsSection">
-    <controls:WidgetPanel layout:WidgetBoard.Weight="1.6" MinWidth="440"
+    <controls:WidgetPanel layout:WidgetBoard.Weight="1.6" MinWidth="{Binding Page.PartitionsMinWidth}"
                                       layout:WidgetBoard.MaxSlotWidth="900"
                                       layout:WidgetBoard.BreakBefore="True"
                                       WidgetId="storage.partitions" Title="Partitions">
@@ -183,13 +183,14 @@
                             <!-- Vol · Label · File System · Type · Capacity · Free. The rows below share this
                                  exact column template so the columns stay aligned. -->
                             <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}"
-                                  Margin="0,0,0,6">
-                                <TextBlock Grid.Column="0" Classes="colHead" Text="VOL"/>
-                                <TextBlock Grid.Column="1" Classes="colHead" Text="LABEL"/>
-                                <TextBlock Grid.Column="2" Classes="colHead" Text="FILE SYSTEM"/>
-                                <TextBlock Grid.Column="3" Classes="colHead" Text="TYPE"/>
-                                <TextBlock Grid.Column="4" Classes="colHead" Text="CAPACITY"/>
-                                <TextBlock Grid.Column="5" Classes="colHead" Text="FREE" TextAlignment="Right"/>
+                                  ColumnSpacing="8" Margin="0,0,0,6">
+                                <TextBlock Grid.Column="0" Classes="colHead" Text="VOL" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Classes="colHead" Text="LABEL" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Classes="colHead" Text="FILE SYSTEM" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="3" Classes="colHead" Text="TYPE" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="4" Classes="colHead" Text="CAPACITY" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="5" Classes="colHead" Text="FREE" TextAlignment="Right"
+                                           TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </controls:WidgetTable.Header>
                         <ItemsControl ItemsSource="{Binding Page.Partitions}">
@@ -197,20 +198,27 @@
                                 <DataTemplate x:DataType="vm:PartitionRow">
                                     <Border BorderBrush="{DynamicResource RowLine}" BorderThickness="0,0,0,1"
                                             Padding="0,9">
-                                        <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}">
-                                            <TextBlock Grid.Column="0" Text="{Binding Vol}" FontSize="{DynamicResource TextSizeBody}"
+                                        <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}"
+                                              ColumnSpacing="8">
+                                            <TextBlock Grid.Column="0" Text="{Binding Vol}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Vol}" FontSize="{DynamicResource TextSizeBody}"
                                                        FontWeight="SemiBold" Foreground="{DynamicResource AccentText}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="{DynamicResource TextSizeBody}"
                                                        Foreground="{DynamicResource TextPrimary}"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding FileSystem}" FontSize="{DynamicResource TextSizeBody}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Label}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding FileSystem}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding FileSystem}" FontSize="{DynamicResource TextSizeBody}"
                                                        Foreground="{DynamicResource TextMuted}"/>
                                             <TextBlock Grid.Column="3" Text="{Binding Type}" FontSize="{DynamicResource TextSizeBody}"
                                                        Foreground="{DynamicResource TextMuted}"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="4" Text="{Binding Capacity}" FontSize="{DynamicResource TextSizeBody}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Type}"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding Capacity}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Capacity}" FontSize="{DynamicResource TextSizeBody}"
                                                        Foreground="{DynamicResource TextSecondary}"/>
-                                            <TextBlock Grid.Column="5" Text="{Binding Free}" FontSize="{DynamicResource TextSizeBody}"
+                                            <TextBlock Grid.Column="5" Text="{Binding Free}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip.Tip="{Binding Free}" FontSize="{DynamicResource TextSizeBody}"
                                                        TextAlignment="Right"
                                                        Foreground="{DynamicResource TextSecondary}"/>
                                         </Grid>
