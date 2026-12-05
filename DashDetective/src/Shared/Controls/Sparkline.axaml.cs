@@ -300,8 +300,24 @@ public partial class Sparkline : UserControl {
             return baseSize;
 
         var width = availableSize.Width;
-        var height = ChartAspect.HeightForWidth(width, AspectRatio, MinHeight, MaxHeight);
+        var height = Math.Max(ChartAspect.HeightForWidth(width, AspectRatio, MinHeight, MaxHeight),
+                              LabelFloor());
         return new Size(double.IsFinite(width) ? width : baseSize.Width, height);
+    }
+
+    /// <summary>The height both end labels need, which text scale raises past the style's MinHeight.</summary>
+    private double LabelFloor() {
+        if (!_fixedRange)
+            return 0;
+
+        var count = AxisValueLabels is { Count: > 0 } list
+            ? list.Count
+            : (string.IsNullOrEmpty(AxisMaxLabel) ? 0 : 1) + (string.IsNullOrEmpty(AxisMidLabel) ? 0 : 1)
+                + (string.IsNullOrEmpty(AxisMinLabel) ? 0 : 1);
+        var hasTimes = AxisTimeLabels is { Count: > 0 }
+            || !string.IsNullOrEmpty(AxisStartLabel) || !string.IsNullOrEmpty(AxisEndLabel);
+        var height = TextHeight(Label("0", Brushes.Transparent));
+        return ChartAxis.MinHeightForLabels(height, count, hasTimes ? ChartAxis.Footer(height) : 0);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
