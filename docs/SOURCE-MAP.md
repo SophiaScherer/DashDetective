@@ -167,7 +167,10 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 class only; the fade is Border.revealFlash's transition)
       ThemeResources.cs        (brush/shadow/radius lookups for visuals built in code. Asks with the
                                 element's ActualThemeVariant: FindResource returns null for every
-                                palette brush, all of which live in a theme dictionary)
+                                palette brush, all of which live in a theme dictionary. Uses
+                                TryFINDResource: TryGetResource reads only the element's own
+                                dictionary, so the chart axis text sat at its 10px fallback at
+                                every text size)
 ```
 
 ## `src/Shared/Charts`

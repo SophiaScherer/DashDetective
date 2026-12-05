@@ -7,12 +7,13 @@ namespace DashDetective.Shared;
 /// <summary>
 /// Theme-dictionary lookups for visuals built in code rather than XAML. Code must ask with the
 /// element's own <c>ActualThemeVariant</c>: a plain <c>FindResource</c> returns null for every brush
-/// that lives in a theme dictionary, which is all of the palette.
+/// that lives in a theme dictionary, which is all of the palette. And it must FIND, not GET:
+/// <c>TryGetResource</c> reads only the element's own dictionary, so every lookup here fell back.
 /// </summary>
 public static class ThemeResources {
     /// <summary>The themed brush for this key, or a solid fallback when the key is missing.</summary>
     public static IBrush Brush(this StyledElement element, string key, Color fallback) =>
-        element.TryGetResource(key, element.ActualThemeVariant, out var found) && found is IBrush brush
+        element.TryFindResource(key, element.ActualThemeVariant, out var found) && found is IBrush brush
             ? brush
             : new SolidColorBrush(fallback);
 
@@ -23,14 +24,14 @@ public static class ThemeResources {
     /// <summary>The themed corner radius for this key, as the single value the palette declares it
     /// with.</summary>
     public static double Radius(this StyledElement element, string key, double fallback) =>
-        element.TryGetResource(key, element.ActualThemeVariant, out var found) && found is CornerRadius radius
+        element.TryFindResource(key, element.ActualThemeVariant, out var found) && found is CornerRadius radius
             ? radius.TopLeft
             : fallback;
 
     /// <summary>The type size for this key, so text drawn in code follows the text scale like the rest
     /// of the app. Not theme-dependent — the ladder is one table — but asked for the same way.</summary>
     public static double TextSize(this StyledElement element, string key, double fallback) =>
-        element.TryGetResource(key, element.ActualThemeVariant, out var found) && found is double size
+        element.TryFindResource(key, element.ActualThemeVariant, out var found) && found is double size
             ? size
             : fallback;
 
@@ -38,7 +39,7 @@ public static class ThemeResources {
     /// <see cref="Brush"/>: a shadow is decorative, so a missing key drops it rather than
     /// reintroducing a hex the palette is supposed to own.</summary>
     public static BoxShadows Shadow(this StyledElement element, string key) =>
-        element.TryGetResource(key, element.ActualThemeVariant, out var found) && found is BoxShadows shadow
+        element.TryFindResource(key, element.ActualThemeVariant, out var found) && found is BoxShadows shadow
             ? shadow
             : default;
 }
