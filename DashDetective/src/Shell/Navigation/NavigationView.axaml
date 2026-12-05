@@ -438,7 +438,7 @@
                     </Border>
 
                     <Button Classes="navCtl" DockPanel.Dock="{Binding ControlsDock}"
-                            Command="{Binding ShowHelpCommand}" ToolTip.Tip="Help (F1)"
+                            Command="{Binding ShowHelpCommand}" ToolTip.Tip="{Binding HelpToolTip}"
                             HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Path Width="{StaticResource IconSize}" Height="{StaticResource IconSize}" Stretch="Uniform" Stroke="{DynamicResource TextTertiary}"
                               StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"

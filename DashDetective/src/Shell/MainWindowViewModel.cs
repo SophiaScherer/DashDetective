@@ -147,10 +147,16 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable {
 
     /// <summary>What the toolbar's Refresh button promises on the current page — see
     /// <see cref="RefreshHint"/> for why it is worded rather than disabled.</summary>
-    public string RefreshToolTip => RefreshHint.For(CurrentPage, IsLive);
+    public string RefreshToolTip => RefreshHint.For(CurrentPage, IsLive, Shortcuts);
 
     /// <summary>Whether Back has a page to return to. Drives the toolbar button's enabled state.</summary>
     public bool CanGoBack => _pageHistory.CanGoBack;
+
+    /// <summary>The toolbar Live pill's tooltip, naming the key bound to pause/resume.</summary>
+    public string LiveToolTip => KeyHint.With("Pause or resume live updates", ShortcutId.ToggleLive, Shortcuts);
+
+    /// <summary>The toolbar Export button's tooltip, naming the key bound to Export.</summary>
+    public string ExportToolTip => KeyHint.With("Export", ShortcutId.Export, Shortcuts);
 
     /// <summary>The toolbar Back button's tooltip, naming the page it opens — see <see cref="BackHint"/>.</summary>
     public string BackToolTip => BackHint.For(_pageHistory.Previous?.Title, Shortcuts);
@@ -301,6 +307,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable {
                 Icons.Document, Icons.FileExplorer),
         ], _recents);
         _recents.Changed += Persist;
+        UpdateKeyTooltips();
 
         // The search dropdown is a popup, so it draws above the Help scrim and its results would still
         // navigate the page behind the modal. Opening Help puts it away, keeping the term.
@@ -668,7 +675,19 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable {
                                CurrentPage as IShortcutTarget, TryGoBack);
 
     /// <summary>A rebind can change Back's key, which its tooltip names.</summary>
-    private void OnShortcutsChanged() => OnPropertyChanged(nameof(BackToolTip));
+    private void OnShortcutsChanged() {
+        OnPropertyChanged(nameof(BackToolTip));
+        OnPropertyChanged(nameof(RefreshToolTip));
+        OnPropertyChanged(nameof(LiveToolTip));
+        OnPropertyChanged(nameof(ExportToolTip));
+        UpdateKeyTooltips();
+    }
+
+    /// <summary>Pushes the live keys into the tooltips owned by the nav bar and the search field.</summary>
+    private void UpdateKeyTooltips() {
+        Nav.HelpToolTip = KeyHint.With("Help", ShortcutId.ShowHelp, Shortcuts);
+        Search.ToolTip = KeyHint.With("Search", ShortcutId.FocusSearch, Shortcuts);
+    }
 
     /// <summary>Handles the shortcuts that work anywhere, whatever page is showing.</summary>
     private bool HandleGlobal(ShortcutId id) => id switch {

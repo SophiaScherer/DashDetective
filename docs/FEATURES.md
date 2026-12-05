@@ -160,6 +160,9 @@ toolbar, `Alt+←`, and the mouse's back button (XButton1). The decisions inside
   glyph (the `navBtn` treatment), and the key and mouse button are reported unhandled.
 - **The tooltip names where Back goes** ("Back to Processes (Alt+←)"), through `BackHint`, and reads the key
   from the live bindings, so a rebind shows there too.
+- **Every shortcut tooltip reads the live bindings.** The toolbar's Live, Refresh and Export, the nav bar's
+  Help and the search field all build their text through `KeyHint.With`, and `MainWindowViewModel` re-raises
+  them from `ShortcutBindings.Changed`. Refresh names every key bound to it ("F5 / Ctrl+R"), not just F5.
 - **File Explorer goes first.** On that tab, `Alt+←` resolves to its own folder back as well as to page
   Back, and the shell offers them in that order (`ShortcutCatalog.Resolve`). While the folder trail has
   somewhere to go, the press steps back a folder. At the trail's start the tab reports it unhandled, and

@@ -1492,6 +1492,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  read the current page's titled widgets and pageSection-marked cards
                                  for the nav bar's section list,
                                  on each page change and each open; a pick is scrolled and flashed here)
+      KeyHint.cs                (appends the live keys bound to a shortcut to a tooltip: "action (keys)";
+                                 BackHint, RefreshHint and the Live, Export, Help and search tooltips use it)
       BackHint.cs               (the toolbar Back button's tooltip: "Back to <page> (<key>)", the key read
                                  from the live ShortcutBindings so a rebind shows. Pure, the RefreshHint
                                  shape, so it is testable without constructing the shell)

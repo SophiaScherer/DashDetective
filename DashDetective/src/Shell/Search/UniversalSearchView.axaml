@@ -69,7 +69,7 @@
         <!-- Collapsed: an icon in the toolbar's action row. Clicking it shows the field and takes the
              caret, the same entry point Ctrl+F uses. -->
         <Button Classes="searchIcon" IsVisible="{Binding !IsExpanded}"
-                ToolTip.Tip="Search (Ctrl+F)" Click="OnExpandClick"
+                ToolTip.Tip="{Binding ToolTip}" Click="OnExpandClick"
                 HorizontalAlignment="Right" VerticalAlignment="Center">
             <Path Width="{StaticResource IconSize}" Height="{StaticResource IconSize}" Stretch="Uniform" Data="{x:Static nav:Icons.Search}"
                   Stroke="{DynamicResource TextTertiary}" StrokeThickness="1.5" StrokeLineCap="Round"/>
@@ -82,7 +82,7 @@
              layer deliberately leaves Enter to whatever text box has focus.
              The clear ×'s tooltip is off while results are showing: they open directly beneath it, under
              a pointer the expand button has already left there. -->
-        <controls:SearchField x:Name="SearchBox" Height="34" ToolTip.Tip="Search (Ctrl+F)"
+        <controls:SearchField x:Name="SearchBox" Height="34" ToolTip.Tip="{Binding ToolTip}"
                               IsVisible="{Binding IsExpanded}"
                               MinWidth="180" MaxWidth="400"
                               IconSize="{StaticResource IconSize}"

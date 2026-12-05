@@ -1,4 +1,6 @@
+using Avalonia.Input;
 using DashDetective.Shared;
+using DashDetective.Shared.Shortcuts;
 using DashDetective.Shell;
 using DashDetective.Tabs.Dashboard;
 using DashDetective.Tabs.FileExplorer;
@@ -21,19 +23,29 @@ public class RefreshHintTests {
     [InlineData(true)]
     [InlineData(false)]
     public void For_PageThatIgnoresRefresh_SaysSo(bool live) {
-        Assert.Equal("Nothing to refresh on this page (F5)", RefreshHint.For(new InertPage(), live));
-        Assert.Equal("Nothing to refresh on this page (F5)", RefreshHint.For(null, live));
+        Assert.Equal("Nothing to refresh on this page (F5 / Ctrl+R)", RefreshHint.For(new InertPage(), live, new ShortcutBindings()));
+        Assert.Equal("Nothing to refresh on this page (F5 / Ctrl+R)", RefreshHint.For(null, live, new ShortcutBindings()));
     }
 
     [Fact]
     public void For_LiveSamplingPage_WhileLive_SaysTheRefreshIsRedundant() {
-        Assert.Equal("Refresh now — this page is already updating live (F5)",
-                     RefreshHint.For(new LivePage(), live: true));
+        Assert.Equal("Refresh now — this page is already updating live (F5 / Ctrl+R)",
+                     RefreshHint.For(new LivePage(), live: true, new ShortcutBindings()));
     }
 
     [Fact]
     public void For_LiveSamplingPage_WhilePaused_OffersAPlainRefresh() {
-        Assert.Equal("Refresh (F5)", RefreshHint.For(new LivePage(), live: false));
+        Assert.Equal("Refresh (F5 / Ctrl+R)", RefreshHint.For(new LivePage(), live: false, new ShortcutBindings()));
+    }
+
+    /// <summary>A rebind replaces both defaults, so the tooltip names only the key now bound.</summary>
+    [Fact]
+    public void For_AfterARebind_NamesTheNewKeyAndNotTheDefaults() {
+        var bindings = new ShortcutBindings();
+        var gesture = new KeyGesture(Key.F9);
+        bindings.TryRebind(ShortcutId.Refresh, gesture, out _);
+
+        Assert.Equal($"Refresh ({GestureFormatter.Describe(gesture)})", RefreshHint.For(new OnDemandPage(), false, bindings));
     }
 
     /// <summary>Hardware and File Explorer re-enumerate only on demand, so Refresh is their sole way to
@@ -42,7 +54,7 @@ public class RefreshHintTests {
     [InlineData(true)]
     [InlineData(false)]
     public void For_OnDemandPage_OffersAPlainRefreshWhetherLiveOrNot(bool live) {
-        Assert.Equal("Refresh (F5)", RefreshHint.For(new OnDemandPage(), live));
+        Assert.Equal("Refresh (F5 / Ctrl+R)", RefreshHint.For(new OnDemandPage(), live, new ShortcutBindings()));
     }
 
     /// <summary>Pins which arm each real page falls into. Checked on the types, so no page has to be
