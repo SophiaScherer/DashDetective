@@ -80,15 +80,16 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
     // Starts unconstrained so the list shows every column on the first layout pass, before the view
     // has reported a width.
     private double _tableWidth = double.PositiveInfinity;
+    private double _textScale = 1;
     private int _visibleColumns = FileExplorerTableLayout.Minimums.Length;
 
     /// <summary>The file list's ColumnDefinitions at the current width. The column header and the row
     /// template both bind to this, so they cannot fall out of alignment.</summary>
-    public string ColumnLayout => FileExplorerTableLayout.Definitions(_tableWidth);
+    public string ColumnLayout => FileExplorerTableLayout.Definitions(_tableWidth, _textScale);
 
-    public bool ShowTypeColumn => FileExplorerTableLayout.ShowType(_tableWidth);
+    public bool ShowTypeColumn => FileExplorerTableLayout.ShowType(_tableWidth, _textScale);
 
-    public bool ShowModifiedColumn => FileExplorerTableLayout.ShowModified(_tableWidth);
+    public bool ShowModifiedColumn => FileExplorerTableLayout.ShowModified(_tableWidth, _textScale);
 
     /// <summary>Reports the width the list is laid out in. This pane sits between two splitters, so it
     /// narrows both with the window and when the user drags a pane — the same rule covers both. Only
@@ -98,7 +99,18 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
             return;
 
         _tableWidth = width;
-        var visible = FileExplorerTableLayout.VisibleCount(width);
+        ReevaluateColumns();
+    }
+
+    /// <summary>Reports the text scale (from the view: a resource has no converter-free path to here). The
+    /// column minimums scale with it, so a Text size change can drop a column at an unchanged width.</summary>
+    public void SetTextScale(double textScale) {
+        _textScale = textScale;
+        ReevaluateColumns();
+    }
+
+    private void ReevaluateColumns() {
+        var visible = FileExplorerTableLayout.VisibleCount(_tableWidth, _textScale);
         if (visible == _visibleColumns)
             return;
 

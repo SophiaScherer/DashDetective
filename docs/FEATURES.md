@@ -1274,6 +1274,11 @@ diagonal hatch. `TreeView` selection/hover colours are overridden to `AccentSoft
 and the Fluent default hover is suppressed (it otherwise greys the whole ancestor chain, since a
 `TreeViewItem`'s `:pointerover` is true when the pointer is over any descendant).
 
+**The file list's column drops follow text scale.** `FileExplorerTableLayout` still measures the header grid's
+own width, but multiplies each column minimum by the text scale (`TextScaleWatch`, via the view), so at 150 %
+Modified and then Type drop at a width where 100 % kept them, and Name and Size always stay. The Size cell
+ellipsizes like the others instead of being cut at its column edge.
+
 **Sorting, hidden files & contextual refresh (enhancement).** Three follow-on features, all kept
 tab-local except the shared refresh seam:
 - **Column sorting.** The `NAME / TYPE / MODIFIED / SIZE` headers are clickable (`Button.pick`
@@ -1555,6 +1560,11 @@ behind it that must not be quietly undone:
   the row list's vertical scrollbar is inside the scrolled content, so it sits off screen until you
   scroll right (the wheel still works). Pinning it to the viewport means taking it out of the
   shared-width content, which is exactly what the header's 30px gutter exists to keep aligned.
+- **The table follows text scale.** The column minimums are widths of text, so `MinTableWidthAt` multiplies
+  them by the scale (the gaps stay put) and the grid's `MinWidth` binds to `ProcessesViewModel.MinTableWidth`;
+  the view feeds the scale from `TextScaleWatch`, which reads the Caption rung. Columns still never drop —
+  a 150 % table scrolls sideways sooner. The filter box has a `MinHeight` of 30 rather than a `Height`, and
+  the row checkbox is the Subhead rung square (15px at 100 %), so both grow with the text beside them.
 - **Columns are drag-reorderable and persisted.** `ProcessColumnId` + `ProcessColumns` (one table of
   per-column minimum width and weight) + `ProcessColumnOrder` (the codec). Each cell binds its
   `Grid.Column` to a view-model index, so a reorder moves cells rather than rebuilding the table.
