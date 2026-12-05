@@ -42,12 +42,67 @@ public class UniformFlowPanel : ReorderablePanel {
     public static readonly StyledProperty<ReorderGrip> DragGripProperty =
         AvaloniaProperty.Register<UniformFlowPanel, ReorderGrip>(nameof(DragGrip));
 
+    /// <summary>Grow <see cref="MinItemWidth"/> with the text scale above 100 %, so a card stays wide
+    /// enough for its value. Off by default: only a panel of text-bearing cards wants it.</summary>
+    public static readonly StyledProperty<bool> MinItemWidthFollowsTextProperty =
+        AvaloniaProperty.Register<UniformFlowPanel, bool>(nameof(MinItemWidthFollowsText));
+
+    // The type ladder's caption rung at 100 %; the only thing text scale rewrites is that ladder.
+    private const double CaptionSizeAtFullScale = 12;
+
     private readonly List<double> _rowHeights = new();
     private int _columns = 1;
+    private double _textScale = 1;
+    private IDisposable? _scaleSubscription;
 
     static UniformFlowPanel() {
         AffectsMeasure<UniformFlowPanel>(MinItemWidthProperty, MaxColumnsProperty,
-                                         ColumnSpacingProperty, RowSpacingProperty);
+                                         ColumnSpacingProperty, RowSpacingProperty,
+                                         MinItemWidthFollowsTextProperty);
+    }
+
+    /// <summary>The minimum a column may shrink to: the base width times the text scale, above 100 % only.</summary>
+    internal static double EffectiveMinWidth(double minItemWidth, double textScale, bool followsText) =>
+        followsText ? minItemWidth * Math.Max(1, textScale) : minItemWidth;
+
+    /// <summary>The scale the panel last observed. Settable for tests, which have no resource to watch.</summary>
+    internal double TextScale {
+        get => _textScale;
+        set {
+            if (_textScale == value)
+                return;
+
+            _textScale = value;
+            InvalidateMeasure();
+        }
+    }
+
+    public bool MinItemWidthFollowsText {
+        get => GetValue(MinItemWidthFollowsTextProperty);
+        set => SetValue(MinItemWidthFollowsTextProperty, value);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        base.OnAttachedToVisualTree(e);
+        _scaleSubscription?.Dispose();
+        _scaleSubscription = this.GetResourceObservable("TextSizeCaption").Subscribe(new ScaleObserver(this));
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+        _scaleSubscription?.Dispose();
+        _scaleSubscription = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private sealed class ScaleObserver(UniformFlowPanel panel) : IObserver<object?> {
+        public void OnNext(object? value) {
+            if (value is double size && size > 0)
+                panel.TextScale = size / CaptionSizeAtFullScale;
+        }
+
+        public void OnError(Exception error) { }
+
+        public void OnCompleted() { }
     }
 
     public double MinItemWidth {
@@ -117,7 +172,8 @@ public class UniformFlowPanel : ReorderablePanel {
             return default;
         }
 
-        _columns = FlowLayout.ColumnCount(availableSize.Width, MinItemWidth, ColumnSpacing,
+        _columns = FlowLayout.ColumnCount(availableSize.Width,
+                                          EffectiveMinWidth(MinItemWidth, _textScale, MinItemWidthFollowsText), ColumnSpacing,
                                           Visible.Count, MaxColumns);
         var itemWidth = FlowLayout.ItemWidth(availableSize.Width, _columns, ColumnSpacing);
 
