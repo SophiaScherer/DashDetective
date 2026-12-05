@@ -54,4 +54,18 @@ public class MainWindowTests {
         Assert.Contains(@"Command=""{Binding GoBackCommand}""", Markup);
         Assert.DoesNotContain("GoBackCommand", navBar);
     }
+
+    /// <summary>Both banners trim their message and carry it whole on a tooltip, so a long one never runs
+    /// under the dismiss button on a narrow window or at a large text size.</summary>
+    [Theory]
+    [InlineData("AlertText")]
+    [InlineData("NoticeText")]
+    public void Banner_TrimsItsMessageAndKeepsItOnATooltip(string property) {
+        var text = Markup.IndexOf($@"Text=""{{Binding {property}}}""", StringComparison.Ordinal);
+        var end = Markup.IndexOf("/>", text, StringComparison.Ordinal);
+        var element = Markup[Markup.LastIndexOf("<TextBlock", text, StringComparison.Ordinal)..end];
+
+        Assert.Contains(@"TextTrimming=""CharacterEllipsis""", element);
+        Assert.Contains($@"ToolTip.Tip=""{{Binding {property}}}""", element);
+    }
 }
