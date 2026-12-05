@@ -1,6 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using DashDetective.Shell.Help;
+using DashDetective.Tests.Services.Theming;
+using System;
+using System.IO;
 using Xunit;
 
 namespace DashDetective.Tests.Shell.Help;
@@ -8,8 +11,22 @@ namespace DashDetective.Tests.Shell.Help;
 /// <summary>Covers <see cref="HelpOverlay.IsInsideCard"/> (which presses on the scrim close Help: a press on
 /// the card, including an empty spot that reports the card itself, must leave it open) and
 /// <see cref="HelpOverlay.RestoreMethod"/> (how focus is handed back on close). Constructing the controls
-/// needs no render pass.</summary>
+/// needs no render pass. Also pins the shortcut table's key column, which must fit its widest chip at any
+/// text size.</summary>
 public class HelpOverlayTests {
+    /// <summary>A fixed key column clipped "Backspace / Alt+Up" into the description from about 120 % text. An
+    /// Auto column in one shared-size group fits the widest chip and keeps every group aligned.</summary>
+    [Fact]
+    public void ShortcutTable_KeyColumnSizesToItsWidestChipAcrossGroups() {
+        var markup = File.ReadAllText(Path.Combine(PaletteFile.SourceRoot(), "src/Shell/Help/HelpOverlay.axaml"));
+
+        Assert.DoesNotContain(@"ColumnDefinitions=""150,*""", markup);
+        Assert.Contains(@"<ColumnDefinition Width=""Auto"" SharedSizeGroup=""HelpKeys""/>", markup);
+        var scope = markup.IndexOf(@"Grid.IsSharedSizeScope=""True""", StringComparison.Ordinal);
+        var group = markup.IndexOf(@"SharedSizeGroup=""HelpKeys""", StringComparison.Ordinal);
+        Assert.InRange(scope, 0, group);
+    }
+
     [Fact]
     public void IsInsideCard_TheCardItself_IsInside() {
         var (_, card, _) = Build();
