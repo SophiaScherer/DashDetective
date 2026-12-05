@@ -20,6 +20,30 @@ public class ChartAxisTests {
     }
 
     [Fact]
+    public void MinHeightForLabels_TwoEnds_HoldsBothLabelsAndAGap() {
+        Assert.Equal(2 * 14 + ChartAxis.EndLabelGap, ChartAxis.MinHeightForLabels(14, 2, 0));
+    }
+
+    [Fact]
+    public void MinHeightForLabels_GrowsWithLabelHeight() {
+        Assert.True(ChartAxis.MinHeightForLabels(24, 2, 0) > ChartAxis.MinHeightForLabels(12, 2, 0));
+    }
+
+    [Fact]
+    public void MinHeightForLabels_TimeFooter_IsAddedBelowThePlot() {
+        var footer = ChartAxis.Footer(12);
+        Assert.Equal(ChartAxis.MinHeightForLabels(12, 2, 0) + footer, ChartAxis.MinHeightForLabels(12, 2, footer));
+    }
+
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(14, 0)]
+    [InlineData(14, 1)]
+    public void MinHeightForLabels_NoEndsToSeparate_ReservesNothing(double labelHeight, int count) {
+        Assert.Equal(0, ChartAxis.MinHeightForLabels(labelHeight, count, 5));
+    }
+
+    [Fact]
     public void Footer_NoLabels_ReservesNothing() {
         Assert.Equal(0, ChartAxis.Footer(0));
     }
