@@ -38,7 +38,7 @@ public class WidgetPanel : ContentControl, IWidgetIdentity {
     public static readonly StyledProperty<bool> IsCollapsedProperty =
         AvaloniaProperty.Register<WidgetPanel, bool>(nameof(IsCollapsed));
 
-    private Button? _toggle;
+    private FoldButton? _toggle;
     private Panel? _header;
     private WidgetCollapse? _listening;
     private bool _attached;
@@ -99,9 +99,11 @@ public class WidgetPanel : ContentControl, IWidgetIdentity {
         if (_header is not null)
             _header.DoubleTapped -= OnHeaderDoubleTapped;
 
-        _toggle = e.NameScope.Find<Button>("PART_Collapse");
-        if (_toggle is not null)
+        _toggle = e.NameScope.Find<FoldButton>("PART_Collapse");
+        if (_toggle is not null) {
             _toggle.Click += OnToggleClick;
+            _toggle.IsExpanded = !IsCollapsed;
+        }
 
         _header = e.NameScope.Find<Panel>("PART_Header");
         if (_header is not null)
@@ -132,6 +134,8 @@ public class WidgetPanel : ContentControl, IWidgetIdentity {
             ReadCollapse();
         } else if (change.Property == IsCollapsedProperty) {
             PseudoClasses.Set(":collapsed", IsCollapsed);
+            if (_toggle is not null)
+                _toggle.IsExpanded = !IsCollapsed;
             if (!_applyingCollapse)
                 Collapse?.Set(WidgetId, IsCollapsed);
         } else if (change.Property == TitleProperty) {

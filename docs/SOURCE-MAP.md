@@ -288,8 +288,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  applies as the presenter's Margin). Never ScrollViewer Padding: the scroll
                                  extent leaves it out. ScrollViewerInsetTests pins both)
         Widgets.axaml           (the WidgetPanel and WidgetTable templates — TemplateBinding throughout,
-                                 and the :collapsed rules. The chevron is a plain Button, not a
-                                 ToggleButton: Fluent's checked/pressed states would all need undoing,
+                                 and the :collapsed rules. The chevron is a FoldButton (a Button
+                                 exposing ExpandCollapse), not a ToggleButton: Fluent's checked/pressed states would all need undoing,
                                  and Button.bare already strips the chrome. Its hit target is the
                                  Processes table's Button.chev idiom — stretched, with a NEGATIVE vertical
                                  margin bleeding over the panel's padding, since Button.bare zeroes
@@ -463,6 +463,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                         shell's. Fluent templates the tooltip and context-menu presenters,
                                         so those two cannot host one and follow the scale by type size
                                         instead — see PopupFontSize in Styles above)
+        FoldButton                     (the WidgetPanel fold chevron; exposes ExpandCollapse to UI Automation)
         WidgetPanel, WidgetTable
                                        (WidgetPanel is one widget: surface, header row, body. Title /
                                         Subtitle / HeaderLead / HeaderContent / WidgetId. A surviving
