@@ -2184,6 +2184,10 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   Each drive card's header carries the **low-free-space alert bell** beside its health pill — one shared
   flag (`StorageViewModel.LowDiskSpaceAlert`, handed to every `DriveCard`), placed on the drive because
   the alert is about the usage bar beneath it. See *Settings → Alert bells*.
+  The **Partitions table follows text scale**: every cell and header trims with an ellipsis (cells carry
+  their full text as a tooltip) over an 8px column gap, and the panel's `MinWidth` is `PartitionsTableLayout`'s
+  440px times the text scale, pushed by the view from the `TextSizeCaption` resource. The Network idiom, but
+  the floor grows rather than columns dropping, since every column here is a fact about the volume.
 
 ## Hardware
 

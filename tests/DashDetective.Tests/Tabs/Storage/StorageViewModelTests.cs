@@ -12,7 +12,7 @@ namespace DashDetective.Tests.Tabs.Storage;
 
 /// <summary>Covers <see cref="StorageViewModel"/> through the <c>HardwareProviders</c> seam: partition
 /// ordering, and <c>SelectDefaultDrive</c>'s rule that a reload keeps the drive the user was watching and
-/// otherwise falls to the system disk.</summary>
+/// otherwise falls to the system disk, and that the Partitions floor follows the text scale.</summary>
 public class StorageViewModelTests {
     private const int SystemDiskNumber = 1;
     private const int OtherDiskNumber = 0;
@@ -140,5 +140,16 @@ public class StorageViewModelTests {
 
         Assert.NotNull(viewModel.SelectedDrive);
         Assert.Same(viewModel.Drives[0], viewModel.SelectedDrive);
+    }
+
+    [Fact]
+    public async Task SetTextScale_LargerText_WidensThePartitionsFloor() {
+        var viewModel = await LoadedAsync();
+        var atDefault = viewModel.PartitionsMinWidth;
+
+        viewModel.SetTextScale(1.5);
+
+        Assert.Equal(PartitionsTableLayout.BaseMinWidth, atDefault);
+        Assert.Equal(PartitionsTableLayout.BaseMinWidth * 1.5, viewModel.PartitionsMinWidth);
     }
 }

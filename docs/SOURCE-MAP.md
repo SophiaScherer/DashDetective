@@ -2387,6 +2387,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  feed; per-disk Read/Write from IPhysicalDiskThroughputSampler; NVMe Temp
                                  from DiskTemperatureProvider (IOCTL health log). IRefreshablePage/
                                  ILiveSamplingPage/IActivatablePage/IDisposable.)
+      PartitionsTableLayout.cs  the Partitions panel's MinWidth (440 at 100 % text) times the text scale;
+                                the view derives the scale from the TextSizeCaption resource
 ```
 
 ## `src/Tabs/Processes`
