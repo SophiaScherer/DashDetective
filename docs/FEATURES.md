@@ -2162,6 +2162,10 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   `*` row, so it is what shrinks and scrolls while the header and tabs stay. The scrim is a stretched
   `Border` in the shell's `Panel`, inside the `ScaleHost`, so nothing in the layer holds a size and the
   card recenters on maximize, restore and edge drags. `ModalCardTests` pins the class and the missing Width.
+- **Body lines space by adding, not by fixing** (work item 99). The copy set `LineHeight` 21 and 19, and
+  at 150 % text the body font is 21px in a 19px line box, so wrapped lines overlapped. It now adds
+  `LineSpacing` (3.5 and 2) to the font's own line box, which grows with the text, and keeps 100 % where
+  it was. `TextScaleTests.NoViewAuthorsALineHeightLiteral` keeps a fixed line height out of every view.
 
 ## Storage
 
