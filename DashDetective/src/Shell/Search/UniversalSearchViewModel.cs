@@ -56,10 +56,10 @@ public sealed partial class UniversalSearchViewModel : ViewModelBase, IShortcutT
     [NotifyPropertyChangedFor(nameof(HasText), nameof(ShowNoResults))]
     private string _text = "";
 
-    /// <summary>Which result the keyboard is on, or -1 for none.</summary>
     /// <summary>The field's tooltip; the shell sets it from the live bindings.</summary>
     [ObservableProperty] private string _toolTip = "Search";
 
+    /// <summary>Which result the keyboard is on, or -1 for none.</summary>
     [ObservableProperty] private int _selectedIndex = -1;
 
     /// <summary>What Tab should fill the box with — the best result's own name, ghosted after the caret.
