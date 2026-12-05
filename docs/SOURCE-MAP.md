@@ -115,6 +115,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 a reader still reports null/0 honestly and the consumer picks the
                                 wording, because it differs (Processes wants "Unknown", Network
                                 "PID 1234"))
+      TextScaleWatch.cs        (a view's way to learn the text scale: watches the TextSizeCaption resource
+                                and reports Caption / 12. For a table whose pixel minimums must grow with
+                                the text; a view model cannot read a resource itself)
       OverlapGuard.cs          (refuses a second poll while one is in flight; three pages had
                                 hand-rolled the same bool-and-finally. LAST-WRITE-LOSES on purpose,
                                 which is right for a timer and wrong for user-driven work — File

@@ -15,6 +15,7 @@ public partial class ProcessesView : UserControl {
     // The view model the focus request is currently wired to. Tracked because the page's DataContext
     // arrives after construction and is swapped as the shell hosts the page.
     private ProcessesViewModel? _viewModel;
+    private double _textScale = 1;
 
     public ProcessesView() {
         InitializeComponent();
@@ -35,6 +36,11 @@ public partial class ProcessesView : UserControl {
 
         OptionsPopup.Opened += OnOptionsPopupOpened;
         OptionsPopup.Closed += OnOptionsPopupClosed;
+
+        TextScaleWatch.Watch(this, scale => {
+            _textScale = scale;
+            _viewModel?.SetTextScale(scale);
+        });
     }
 
     // ----- Column reorder -----
@@ -149,6 +155,7 @@ public partial class ProcessesView : UserControl {
         if (_viewModel is not null) {
             _viewModel.FilterFocusRequested += FocusFilter;
             _viewModel.ScrollToTopRequested += ScrollToTop;
+            _viewModel.SetTextScale(_textScale);
         }
     }
 
