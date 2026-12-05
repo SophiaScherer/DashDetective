@@ -2162,6 +2162,10 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   `*` row, so it is what shrinks and scrolls while the header and tabs stay. The scrim is a stretched
   `Border` in the shell's `Panel`, inside the `ScaleHost`, so nothing in the layer holds a size and the
   card recenters on maximize, restore and edge drags. `ModalCardTests` pins the class and the missing Width.
+- **The key column fits its widest chip** (work item 147). It was a fixed 150, and from about 120 % text
+  "Backspace / Alt+Up" spilled into the description. It is now `Auto` in one `SharedSizeGroup` scoped to
+  the whole table, so it fits the widest chip at any text size and every group's descriptions still start
+  on one line. A rebind that produces a longer chip widens it the same way.
 
 ## Storage
 

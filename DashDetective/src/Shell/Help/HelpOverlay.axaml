@@ -140,7 +140,7 @@
                         <!-- Keyboard shortcuts, rendered from the same catalog the key handler
                              resolves against, so this list can never describe a binding that isn't
                              live (or miss one that is). -->
-                        <StackPanel Spacing="12" IsVisible="{Binding ShowShortcuts}">
+                        <StackPanel Spacing="12" IsVisible="{Binding ShowShortcuts}" Grid.IsSharedSizeScope="True">
                             <TextBlock Classes="helpSection" Text="KEYBOARD SHORTCUTS"/>
                             <ItemsControl ItemsSource="{Binding ShortcutGroups}">
                                 <ItemsControl.ItemsPanel>
@@ -162,8 +162,14 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="sc:Shortcut">
-                                                        <Grid ColumnDefinitions="150,*">
-                                                            <Border Grid.Column="0" HorizontalAlignment="Left"
+                                                        <!-- The key column sizes to the widest chip in the whole table, so it
+                                                             fits at any text size and every group still lines up. -->
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" SharedSizeGroup="HelpKeys"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"
                                                                     Background="{DynamicResource FieldBackground}"
                                                                     BorderBrush="{DynamicResource Hairline}"
                                                                     BorderThickness="1" CornerRadius="4"
