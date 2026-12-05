@@ -124,10 +124,6 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
     </Style>
-    <Style Selector="TextBlock.cardUnit">
-        <Setter Property="FontSize" Value="{DynamicResource TextSizeCompact}"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
-    </Style>
     <Style Selector="TextBlock.cardSub">
         <Setter Property="FontSize" Value="{DynamicResource TextSizeCaption}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextSubtle}"/>

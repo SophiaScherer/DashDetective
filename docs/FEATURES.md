@@ -869,6 +869,12 @@ reading:
   (`MainWindowViewModel.ClockWidth`) scales with the text across the whole range, since it holds
   nothing but text, or at 200 % the time was cut to "11:07:". **This is where the feature breaks next:** any new pixel dimension around text needs the
   same treatment.
+- **Card text trims; `MinItemWidth` does not scale.** A stat card's label, value and caption, and a
+  Performance tile's label and value, carry `CharacterEllipsis` and a tooltip of the full text, so a long
+  disk model or GPU name cannot overrun a card at 150 px or at large text. The card's value and unit are
+  one `TextBlock` of two `Run`s, because a horizontal `StackPanel` measures its children unbounded and
+  would never trim. The 150 px minimum stays fixed: trimmed text cannot overrun, and growing the minimum
+  with text would only cost columns.
 
 **Verified by measurement.** The height of the same label, in pixels, across both scales:
 

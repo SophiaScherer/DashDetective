@@ -273,8 +273,10 @@
                         <DataTemplate x:DataType="vm:StatTile">
                             <Border Classes="card">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Classes="tileLabel" Text="{Binding Label}"/>
-                                    <TextBlock Classes="tileValue" Text="{Binding Value}"/>
+                                    <TextBlock Classes="tileLabel" Text="{Binding Label}"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/>
+                                    <TextBlock Classes="tileValue" Text="{Binding Value}"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

@@ -9,16 +9,21 @@
     <Border Classes="card" Classes.selectable="{Binding #Root.Selectable}">
         <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="cardLabel" Text="{Binding #Root.Label}"/>
-                <Rectangle Grid.Column="1" Width="8" Height="8" RadiusX="2" RadiusY="2"
+                <TextBlock Classes="cardLabel" Text="{Binding #Root.Label}"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding #Root.Label}"/>
+                <Rectangle Grid.Column="1" Width="8" Height="8" RadiusX="2" RadiusY="2" Margin="6,0,0,0"
                            Fill="{Binding #Root.Accent}"/>
             </Grid>
-            <StackPanel Orientation="Horizontal" Spacing="4">
-                <TextBlock Classes="cardValue" Text="{Binding #Root.Value}"/>
-                <TextBlock Classes="cardUnit" Text="{Binding #Root.Unit}"
-                           VerticalAlignment="Bottom" Margin="0,0,0,4"/>
-            </StackPanel>
-            <TextBlock Classes="cardSub" Text="{Binding #Root.Sub}"/>
+            <!-- Value and unit are one trimmed line: a horizontal StackPanel measures its children
+                 unbounded, so a wide reading at large text ran past the card instead of trimming. -->
+            <TextBlock Classes="cardValue" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding #Root.Value}">
+                <Run Text="{Binding #Root.Value}"/><Run Text=" "/><Run Text="{Binding #Root.Unit}"
+                    FontSize="{DynamicResource TextSizeCompact}" FontWeight="Normal"
+                    Foreground="{DynamicResource TextMuted}"/>
+            </TextBlock>
+            <TextBlock Classes="cardSub" Text="{Binding #Root.Sub}"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding #Root.Sub}"/>
             <!-- Gradient fill and lattice on the same scale as the larger charts. The grid is a scale,
                  not decoration — its bands are quarters of the axis — so a card that ruled itself into
                  halves would be marking different values than the panel chart beside it.
