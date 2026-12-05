@@ -2184,9 +2184,11 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   Each drive card's header carries the **low-free-space alert bell** beside its health pill — one shared
   flag (`StorageViewModel.LowDiskSpaceAlert`, handed to every `DriveCard`), placed on the drive because
   the alert is about the usage bar beneath it. See *Settings → Alert bells*.
-  The **Read / Write / Temp readouts stack label over value** in three equal columns, each value trimmed with
-  its full text in a tooltip: a side-by-side "Write 245.3 MB/s" needs more than a third of a 280px card even
-  at 100 % text, so it ran into its neighbor long before text scale made it worse.
+  The **Read / Write / Temp readouts stack label over value in a wrapping row** (work item 162): a
+  side-by-side "Write 245.3 MB/s" needs more than a third of a 280px card even at 100 % text, so it ran into
+  its neighbor long before text scale made it worse. Equal trimmed columns were tried first and rejected:
+  at 200 % a third of the card cut a rate to its first digits. A reading that does not fit moves to the next
+  line instead, so none is overlapped or cut.
 
 ## Hardware
 

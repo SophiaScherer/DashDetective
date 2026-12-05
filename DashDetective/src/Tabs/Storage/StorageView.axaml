@@ -147,29 +147,25 @@
                                 <Run Text="{Binding Free}"/><Run Text=" free"/>
                             </TextBlock>
                         </Grid>
-                        <!-- Read / Write / Temp readouts: label over value in three equal columns, each value
-                             trimmed with its full text in a tooltip. A side-by-side pair needs more than a third of
-                             a 280px card for "Write 245.3 MB/s" and ran into its neighbour at large text. -->
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <StackPanel Grid.Column="0">
+                        <!-- Read / Write / Temp readouts, label over value. They wrap onto a second line when the
+                             card is too narrow, so a reading is never overlapped or cut to its first digits. -->
+                        <WrapPanel ItemSpacing="24" LineSpacing="6">
+                            <StackPanel>
                                 <TextBlock Classes="metricLabel" Text="Read"/>
                                 <TextBlock Classes="metricValue" Text="{Binding Read}"
-                                           Foreground="{DynamicResource BlueText}"
-                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Read}"/>
+                                           Foreground="{DynamicResource BlueText}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1">
+                            <StackPanel>
                                 <TextBlock Classes="metricLabel" Text="Write"/>
                                 <TextBlock Classes="metricValue" Text="{Binding Write}"
-                                           Foreground="{DynamicResource OrangeText}"
-                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Write}"/>
+                                           Foreground="{DynamicResource OrangeText}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
+                            <StackPanel>
                                 <TextBlock Classes="metricLabel" Text="Temp"/>
                                 <TextBlock Classes="metricValue" Text="{Binding Temp}"
-                                           Foreground="{DynamicResource GreenText}"
-                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Temp}"/>
+                                           Foreground="{DynamicResource GreenText}"/>
                             </StackPanel>
-                        </Grid>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </DataTemplate>
