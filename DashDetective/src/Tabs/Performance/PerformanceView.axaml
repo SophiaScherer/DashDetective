@@ -232,7 +232,7 @@
                                           Margin="{StaticResource ScrollGutter}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <layout:UniformFlowPanel MinItemWidth="140" ColumnSpacing="8" RowSpacing="8"/>
+                                        <layout:UniformFlowPanel MinItemWidth="140" MinItemWidthFollowsText="True" ColumnSpacing="8" RowSpacing="8"/>
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
@@ -264,7 +264,7 @@
                 <ItemsControl ItemsSource="{Binding SelectedResource.Stats}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <layout:UniformFlowPanel MinItemWidth="150" ColumnSpacing="12" RowSpacing="12"
+                            <layout:UniformFlowPanel MinItemWidth="150" MinItemWidthFollowsText="True" ColumnSpacing="12" RowSpacing="12"
                                                      DragGrip="Item"
                                                      Order="{Binding SelectedResource.StatOrder.Order, Mode=TwoWay}"/>
                         </ItemsPanelTemplate>
