@@ -42,7 +42,7 @@
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="Background" Value="{DynamicResource HoverOverlay}"/>
         </Style>
-        <!-- One Read/Write/Temp readout: a muted label followed by a fixed-colour, tabular-nums value. -->
+        <!-- One Read/Write/Temp readout: a muted label over a fixed-colour value. -->
         <Style Selector="TextBlock.metricLabel">
             <Setter Property="FontSize" Value="{DynamicResource TextSizeSmall}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
@@ -147,24 +147,25 @@
                                 <Run Text="{Binding Free}"/><Run Text=" free"/>
                             </TextBlock>
                         </Grid>
-                        <!-- Read / Write / Temp readouts (space-between). -->
-                        <Grid ColumnDefinitions="*,*,*">
-                            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <TextBlock Classes="metricLabel" Text="Read "/>
+                        <!-- Read / Write / Temp readouts, label over value. They wrap onto a second line when the
+                             card is too narrow, so a reading is never overlapped or cut to its first digits. -->
+                        <WrapPanel ItemSpacing="24" LineSpacing="6">
+                            <StackPanel>
+                                <TextBlock Classes="metricLabel" Text="Read"/>
                                 <TextBlock Classes="metricValue" Text="{Binding Read}"
                                            Foreground="{DynamicResource BlueText}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Classes="metricLabel" Text="Write "/>
+                            <StackPanel>
+                                <TextBlock Classes="metricLabel" Text="Write"/>
                                 <TextBlock Classes="metricValue" Text="{Binding Write}"
                                            Foreground="{DynamicResource OrangeText}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock Classes="metricLabel" Text="Temp "/>
+                            <StackPanel>
+                                <TextBlock Classes="metricLabel" Text="Temp"/>
                                 <TextBlock Classes="metricValue" Text="{Binding Temp}"
                                            Foreground="{DynamicResource GreenText}"/>
                             </StackPanel>
-                        </Grid>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </DataTemplate>
