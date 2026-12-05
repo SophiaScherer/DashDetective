@@ -689,7 +689,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 (the account picture: the AccountPicture\Users\{SID} registry index
                                  first, since that is what Windows itself maintains, then the tiles in
                                  %PUBLIC%\AccountPictures\{SID} for a stale or missing index. Tries 448
-                                 downward, NOT the 1080 Windows also stores — the avatar is 32px. Holds
+                                 downward, NOT the 1080 Windows also stores — the avatar is 32–64px. Holds
                                  UnsupportedUserPictureProvider too. Reads only; nothing here writes)
         LinuxUserPictureProvider.cs
                                 (~/.face, then ~/.face.icon, then the AccountsService icon cached per user

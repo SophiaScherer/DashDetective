@@ -867,7 +867,9 @@ reading:
   above 100 % only: the rail's icons do not shrink with smaller text, and a collapsed rail
   narrowed to 80 % let its scroll bar cover half of every icon. The toolbar clock's reserved width
   (`MainWindowViewModel.ClockWidth`) scales with the text across the whole range, since it holds
-  nothing but text, or at 200 % the time was cut to "11:07:". **This is where the feature breaks next:** any new pixel dimension around text needs the
+  nothing but text, or at 200 % the time was cut to "11:07:". The nav footer's avatar
+  (`NavigationViewModel.AvatarSize`, work item 151) grows with the rail, above 100 % only, since its
+  initials sat in a fixed 32px circle that cropped wide pairs from about 150 %. **This is where the feature breaks next:** any new pixel dimension around text needs the
   same treatment.
 
 **Verified by measurement.** The height of the same label, in pixels, across both scales:
