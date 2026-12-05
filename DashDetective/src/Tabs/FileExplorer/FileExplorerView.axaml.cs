@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using DashDetective.Shared;
 using System;
 using System.Linq;
 
@@ -11,6 +12,7 @@ namespace DashDetective.Tabs.FileExplorer;
 
 public partial class FileExplorerView : UserControl {
     private FileExplorerViewModel? _boundViewModel;
+    private double _textScale = 1;
 
     public FileExplorerView() {
         InitializeComponent();
@@ -21,6 +23,11 @@ public partial class FileExplorerView : UserControl {
         // popup is open, that closes it unless the press landed on the toggle or inside the popup.
         OptionsPopup.Opened += OnOptionsPopupOpened;
         OptionsPopup.Closed += OnOptionsPopupClosed;
+
+        TextScaleWatch.Watch(this, scale => {
+            _textScale = scale;
+            _boundViewModel?.SetTextScale(scale);
+        });
     }
 
     // The list's own width decides which columns still fit. Reported from the view because there is
@@ -89,6 +96,7 @@ public partial class FileExplorerView : UserControl {
         if (_boundViewModel is not null) {
             _boundViewModel.ScrollToTopRequested += OnScrollToTopRequested;
             _boundViewModel.PathEditRequested += OnPathEditRequested;
+            _boundViewModel.SetTextScale(_textScale);
         }
     }
 

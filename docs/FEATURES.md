@@ -1274,6 +1274,11 @@ diagonal hatch. `TreeView` selection/hover colours are overridden to `AccentSoft
 and the Fluent default hover is suppressed (it otherwise greys the whole ancestor chain, since a
 `TreeViewItem`'s `:pointerover` is true when the pointer is over any descendant).
 
+**The file list's column drops follow text scale.** `FileExplorerTableLayout` still measures the header grid's
+own width, but multiplies each column minimum by the text scale (`TextScaleWatch`, via the view), so at 150 %
+Modified and then Type drop at a width where 100 % kept them, and Name and Size always stay. The Size cell
+ellipsizes like the others instead of being cut at its column edge.
+
 **Sorting, hidden files & contextual refresh (enhancement).** Three follow-on features, all kept
 tab-local except the shared refresh seam:
 - **Column sorting.** The `NAME / TYPE / MODIFIED / SIZE` headers are clickable (`Button.pick`
