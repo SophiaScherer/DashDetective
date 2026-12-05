@@ -958,6 +958,9 @@ Three places need to say more, and they are the ones a name has to disambiguate 
   They now name the command they act on, and the row body names its command and its default action
   (`ToolkitEntry.AccessibleName`), since its tooltip leads with the action instead.
 - **The widget fold chevron** announced its glyph, "▾". It takes the panel's title.
+- **The Toolkit pin button** names the action it would take now (`ToolkitEntry.PinName` / `PinTooltip`), so a
+  pinned row offers "Unpin". The log Export tooltip lists the five formats the dialog offers, and the nav-bar style
+  segments in Settings carry a name and tooltip like their siblings.
 
 **The banners are live regions.** The resource alert is `Assertive` — it reports a condition the user did
 not ask about — and the confirmation is `Polite`. Both are gated by **Announce updates** (default on),

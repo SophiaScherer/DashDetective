@@ -118,4 +118,26 @@ public class ToolkitEntryTests {
 
         Assert.Equal(expected, entry.DefaultActionText);
     }
+
+    /// <summary>The pin button names the action it would take now, so a pinned row offers to unpin.</summary>
+    [Fact]
+    public void PinName_PinnedAndNot_FlipsActionAndNamesCommand() {
+        var row = Row(ToolkitAction.OpenUrl("https://example.com"), command: "ping");
+        Assert.Equal("Pin ping to the top of the list", row.PinName);
+        Assert.Equal("Pin to the top of the list", row.PinTooltip);
+        row.IsPinned = true;
+        Assert.Equal("Unpin ping from the top of the list", row.PinName);
+        Assert.Equal("Unpin from the top of the list", row.PinTooltip);
+    }
+
+    /// <summary>The pin texts are raised on toggle so the bound button redraws.</summary>
+    [Fact]
+    public void IsPinned_Toggled_RaisesPinTextChanges() {
+        var row = Row(ToolkitAction.OpenUrl("https://example.com"));
+        var raised = new List<string?>();
+        row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        row.IsPinned = true;
+        Assert.Contains("PinName", raised);
+        Assert.Contains("PinTooltip", raised);
+    }
 }
