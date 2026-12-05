@@ -50,11 +50,13 @@ public class FoldButton : Button {
         public bool ShowsMenu => false;
 
         public void Expand() {
+            EnsureEnabled();
             if (!owner.IsExpanded)
                 owner.Toggle();
         }
 
         public void Collapse() {
+            EnsureEnabled();
             if (owner.IsExpanded)
                 owner.Toggle();
         }
