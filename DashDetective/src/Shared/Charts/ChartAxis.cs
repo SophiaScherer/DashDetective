@@ -26,6 +26,9 @@ public static class ChartAxis {
     /// <summary>Space between the plot's bottom edge and the time-range labels.</summary>
     public const double FooterGap = 3;
 
+    /// <summary>Clear space kept between the top and bottom value labels.</summary>
+    public const double EndLabelGap = 2;
+
     /// <summary>The plot never shrinks below this, however little room the labels leave.</summary>
     public const double MinPlot = 8;
 
@@ -47,6 +50,14 @@ public static class ChartAxis {
     /// <summary>The extra bottom footer an x-axis title of this height needs, under the time labels, or 0
     /// when the chart carries no title.</summary>
     public static double TitleFooter(double titleHeight) => titleHeight > 0 ? titleHeight + FooterGap : 0;
+
+    /// <summary>The height a chart needs so its value labels never overlap: both ends stay labelled, so the
+    /// plot grows to hold them. Zero for a chart with fewer than two value labels or no label height, which
+    /// keeps an unlabelled chart measuring as before.</summary>
+    public static double MinHeightForLabels(double labelHeight, int valueLabelCount, double footer) =>
+        valueLabelCount >= 2 && labelHeight > 0
+            ? Math.Max(MinPlot, 2 * labelHeight + EndLabelGap) + Math.Max(0, footer)
+            : 0;
 
     /// <summary>The area the grid and the series draw in, once the gutter and footer are taken out. A
     /// reservation too large for the control is given up rather than inverted — a chart squeezed to

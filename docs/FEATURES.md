@@ -593,7 +593,9 @@ seven categories at once and navigates to whatever is picked, revealing it in pl
   what games, renders and large copies look like; and free space **skips unlettered volumes**, because
   Recovery/EFI partitions sit near-full by design and alerting on them is a banner that never clears. The
   shell shows the inline warning below the toolbar, with copy built from the breach (`×` dismisses the
-  current one; a different resource taking over clears the dismissal).
+  current one; a different resource taking over clears the dismissal). The message trims with an
+  ellipsis and carries its full text on a tooltip, as the confirmation does (work item 148): it names the
+  worst device, which can be long, and untrimmed it ran under the `×` on a narrow window or at large text.
 - **Alert bells.** The five per-resource on/off flags (`AlertCpuEnabled` … `AlertLowDiskFreeEnabled`, the
   existing keys) are one `AlertSwitches` instance (`src/Services/SystemMetrics`) that the shell builds and
   hands to the pages, so a flip anywhere is the state it persists and re-arms the watcher from — at once,
@@ -877,6 +879,11 @@ reading:
   `UniformFlowPanel` multiplies the minimum by the text scale above 100 % (the nav rail's rule): at 200 %
   a card is 300 px, or its main value trimmed to "17…". The panel reads the scale from the
   `TextSizeCaption` resource and keeps the arithmetic in `EffectiveMinWidth`.
+- **Short charts with end labels.** A stat card's or per-core cell's chart keeps both axis ends, and its
+  style `MinHeight` is fixed pixels, so the two labels overlapped from about 150 % on a narrow card.
+  `Sparkline` now floors its measured height at `ChartAxis.MinHeightForLabels` (two label heights plus a
+  gap, plus the time footer when it has one), so the plot grows with the text instead of dropping an end.
+  A chart with fewer than two value labels reserves nothing.
 
 **Verified by measurement.** The height of the same label, in pixels, across both scales:
 
@@ -2333,6 +2340,9 @@ shape now exists once. Six rules, all load-bearing:
 1. **A titled panel is a `WidgetPanel`.** `Title`, `Subtitle`, `HeaderLead` (content against the title),
    `HeaderContent` (content at the far end), `WidgetId` as `{page}.{slug}`. A surviving
    `Border Classes="panel"` is a *surface* — a pane, the Help modal, a drive card — not a widget.
+   The header gives `HeaderContent` only the width the title and lead leave, so **text placed there must
+   carry its own `TextTrimming` and a tooltip of the full text** (Performance's Spec, the Dashboard's
+   adapter name, Network's connection summary) — a bare `TextBlock` is cut at the edge with no ellipsis.
    It can also **fold shut from a header chevron or a double-click of the heading**, opt-in by handing it
    a `WidgetCollapse`; the Settings page is the only caller today. The chevron's hit target is the
    Processes table's `Button.chev` idiom — stretched, bleeding over the panel's padding with a *negative*

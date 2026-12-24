@@ -140,7 +140,8 @@
             <controls:WidgetPanel WidgetId="dashboard.network" MinWidth="300"
                                   layout:WidgetBoard.MaxSlotWidth="700" Title="Network Throughput">
                 <controls:WidgetPanel.HeaderContent>
-                    <TextBlock Text="{Binding NetworkAdapterName}" FontSize="{DynamicResource TextSizeCaption}" Foreground="{DynamicResource TextSubtle}"/>
+                    <TextBlock Text="{Binding NetworkAdapterName}" FontSize="{DynamicResource TextSizeCaption}" Foreground="{DynamicResource TextSubtle}"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NetworkAdapterName}"/>
                 </controls:WidgetPanel.HeaderContent>
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="16">

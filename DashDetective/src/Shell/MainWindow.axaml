@@ -180,8 +180,10 @@
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <Path Grid.Column="0" Width="{StaticResource IconSizeSmall}" Height="{StaticResource IconSizeSmall}" Stretch="Uniform" VerticalAlignment="Center"
                                   Fill="{DynamicResource YellowGraphic}" Data="M8,1 L15,14 H1 Z"/>
+                            <!-- Trimmed like the confirmation below, so a long message stops short of the ×. -->
                             <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource TextSizeBody}"
-                                       Foreground="{DynamicResource TextPrimary}" Text="{Binding AlertText}"/>
+                                       Foreground="{DynamicResource TextPrimary}" Text="{Binding AlertText}"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding AlertText}"/>
                             <Button Grid.Column="2" Classes="toolIcon" Width="26" Height="26"
                                     ToolTip.Tip="Dismiss" Command="{Binding DismissAlertCommand}">
                                 <Path Width="11" Height="11" Stretch="Uniform" Stroke="{DynamicResource TextTertiary}"

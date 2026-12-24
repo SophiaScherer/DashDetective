@@ -198,7 +198,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  the padding of whatever hosted it; RateLabels builds the three value labels
                                  for a throughput axis. Pure geometry: text is MEASURED by the control,
                                  which alone has the typeface, and COMPOSED here, which is what keeps the
-                                 layout rules testable with no render backend)
+                                 layout rules testable with no render backend). MinHeightForLabels is the
+                                 floor Sparkline measures against so two end labels never overlap at large
+                                 text; the style MinHeight alone is fixed pixels and does not grow)
         ChartStatus.cs          (the cold-start wording, one place for the four pages that show it. Clears
                                  as soon as a chart has TWO samples — enough to draw a line — not when the
                                  window finally fills: a trace growing in from the right already says data
@@ -1483,7 +1485,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  Between the toolbar and the page sit the TWO banners, in a StackPanel so
                                  a confirmation cannot displace a live warning: the amber resource alert,
                                  pinned, and the green NoticeService confirmation below it, which takes
-                                 itself down. Its message is trimmed with the full text on a tooltip,
+                                 itself down. Both messages are trimmed with the full text on a tooltip,
                                  since an export names a path and a deep one is exactly the case worth
                                  reading. Esc dismisses the confirmation first and the warning only if
                                  there is no confirmation. Notify(string) is the forwarder view
