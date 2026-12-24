@@ -162,7 +162,9 @@
                         </StackPanel>
                     </controls:WidgetPanel.HeaderLead>
                     <controls:WidgetPanel.HeaderContent>
-                        <TextBlock Classes="cardSub" Text="{Binding SelectedResource.Spec}"/>
+                        <TextBlock Classes="cardSub" Text="{Binding SelectedResource.Spec}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding SelectedResource.Spec}"/>
                     </controls:WidgetPanel.HeaderContent>
                     <StackPanel Spacing="8">
                         <!-- Caption + the per-resource Overall/Detailed toggle (shown only when the resource
