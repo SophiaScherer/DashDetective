@@ -869,6 +869,11 @@ reading:
   (`MainWindowViewModel.ClockWidth`) scales with the text across the whole range, since it holds
   nothing but text, or at 200 % the time was cut to "11:07:". **This is where the feature breaks next:** any new pixel dimension around text needs the
   same treatment.
+- **Short charts with end labels.** A stat card's or per-core cell's chart keeps both axis ends, and its
+  style `MinHeight` is fixed pixels, so the two labels overlapped from about 150 % on a narrow card.
+  `Sparkline` now floors its measured height at `ChartAxis.MinHeightForLabels` (two label heights plus a
+  gap, plus the time footer when it has one), so the plot grows with the text instead of dropping an end.
+  A chart with fewer than two value labels reserves nothing.
 
 **Verified by measurement.** The height of the same label, in pixels, across both scales:
 
