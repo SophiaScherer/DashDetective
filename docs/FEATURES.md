@@ -593,7 +593,9 @@ seven categories at once and navigates to whatever is picked, revealing it in pl
   what games, renders and large copies look like; and free space **skips unlettered volumes**, because
   Recovery/EFI partitions sit near-full by design and alerting on them is a banner that never clears. The
   shell shows the inline warning below the toolbar, with copy built from the breach (`×` dismisses the
-  current one; a different resource taking over clears the dismissal).
+  current one; a different resource taking over clears the dismissal). The message trims with an
+  ellipsis and carries its full text on a tooltip, as the confirmation does (work item 148): it names the
+  worst device, which can be long, and untrimmed it ran under the `×` on a narrow window or at large text.
 - **Alert bells.** The five per-resource on/off flags (`AlertCpuEnabled` … `AlertLowDiskFreeEnabled`, the
   existing keys) are one `AlertSwitches` instance (`src/Services/SystemMetrics`) that the shell builds and
   hands to the pages, so a flip anywhere is the state it persists and re-arms the watcher from — at once,
