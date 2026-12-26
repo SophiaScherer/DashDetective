@@ -80,9 +80,11 @@
                               VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="22,20,22,24" Spacing="20">
 
-                        <!-- What the app is, then a line per page in navigation order. -->
+                        <!-- What the app is, then a line per page in navigation order. Body copy adds
+                             LineSpacing to the font's own line box rather than fixing LineHeight, so the
+                             lines spread as the text size grows instead of overlapping. -->
                         <StackPanel Spacing="18" IsVisible="{Binding ShowGettingStarted}">
-                            <TextBlock Text="{Binding Description}" FontSize="{DynamicResource TextSizeMedium}" LineHeight="21"
+                            <TextBlock Text="{Binding Description}" FontSize="{DynamicResource TextSizeMedium}" LineSpacing="3.5"
                                        TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"/>
 
                             <StackPanel Spacing="10">
@@ -102,7 +104,7 @@
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource TextStrong}"/>
                                                     <TextBlock Text="{Binding Body}" FontSize="{DynamicResource TextSizeBody}"
-                                                               LineHeight="19" TextWrapping="Wrap"
+                                                               LineSpacing="2" TextWrapping="Wrap"
                                                                Foreground="{DynamicResource TextSecondary}"/>
                                                 </StackPanel>
                                             </Border>
@@ -128,7 +130,7 @@
                                                 <TextBlock Grid.Column="0" Text="•" FontSize="{DynamicResource TextSizeBody}"
                                                            Foreground="{DynamicResource AccentText}"/>
                                                 <TextBlock Grid.Column="1" Margin="9,0,0,0" Text="{Binding Body}"
-                                                           FontSize="{DynamicResource TextSizeBody}" LineHeight="19" TextWrapping="Wrap"
+                                                           FontSize="{DynamicResource TextSizeBody}" LineSpacing="2" TextWrapping="Wrap"
                                                            Foreground="{DynamicResource TextSecondary}"/>
                                             </Grid>
                                         </Border>
@@ -173,7 +175,7 @@
                                                             </Border>
                                                             <TextBlock Grid.Column="1" Margin="10,0,0,0"
                                                                        Text="{Binding Description}"
-                                                                       FontSize="{DynamicResource TextSizeBody}" LineHeight="19"
+                                                                       FontSize="{DynamicResource TextSizeBody}" LineSpacing="2"
                                                                        TextWrapping="Wrap" VerticalAlignment="Center"
                                                                        Foreground="{DynamicResource TextSecondary}"/>
                                                         </Grid>

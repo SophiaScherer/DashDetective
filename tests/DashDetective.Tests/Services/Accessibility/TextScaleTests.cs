@@ -97,6 +97,22 @@ public class TextScaleTests {
         Assert.Empty(offenders);
     }
 
+    /// <summary>A fixed line height under a scaled font is a line box the text outgrows: Help's 19px lines
+    /// overlapped once body text passed 19px. Extra spacing goes in LineSpacing, which adds to the font's
+    /// own line box.</summary>
+    [Fact]
+    public void NoViewAuthorsALineHeightLiteral() {
+        var offenders = new List<string>();
+        var literal = new Regex(@"LineHeight=""[0-9]|Property=""LineHeight"" Value=""[0-9]");
+
+        foreach (var file in Directory.EnumerateFiles(Source(), "*.axaml", SearchOption.AllDirectories)) {
+            if (literal.IsMatch(File.ReadAllText(file)))
+                offenders.Add(Path.GetFileName(file));
+        }
+
+        Assert.Empty(offenders);
+    }
+
     private static string Dimensions() => Path.Combine(Source(), "Shared/Styles/Dimensions.axaml");
 
     /// <summary>Walks up to the repository from this file's own compile-time path, as
