@@ -234,7 +234,7 @@
                                           Margin="{StaticResource ScrollGutter}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <layout:UniformFlowPanel MinItemWidth="140" ColumnSpacing="8" RowSpacing="8"/>
+                                        <layout:UniformFlowPanel MinItemWidth="140" MinItemWidthFollowsText="True" ColumnSpacing="8" RowSpacing="8"/>
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
@@ -266,7 +266,7 @@
                 <ItemsControl ItemsSource="{Binding SelectedResource.Stats}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <layout:UniformFlowPanel MinItemWidth="150" ColumnSpacing="12" RowSpacing="12"
+                            <layout:UniformFlowPanel MinItemWidth="150" MinItemWidthFollowsText="True" ColumnSpacing="12" RowSpacing="12"
                                                      DragGrip="Item"
                                                      Order="{Binding SelectedResource.StatOrder.Order, Mode=TwoWay}"/>
                         </ItemsPanelTemplate>
@@ -275,8 +275,10 @@
                         <DataTemplate x:DataType="vm:StatTile">
                             <Border Classes="card">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Classes="tileLabel" Text="{Binding Label}"/>
-                                    <TextBlock Classes="tileValue" Text="{Binding Value}"/>
+                                    <TextBlock Classes="tileLabel" Text="{Binding Label}"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/>
+                                    <TextBlock Classes="tileValue" Text="{Binding Value}"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

@@ -116,4 +116,32 @@ public class UniformFlowPanelTests {
         Assert.True(panel.TryMoveFocused(links[0], 1));
         Assert.Equal(new[] { "b", "a", "c" }, committed);
     }
+
+    private static int ColumnsAt(double scale, bool follows) {
+        var panel = new UniformFlowPanel { MinItemWidth = 150, ColumnSpacing = 12, MinItemWidthFollowsText = follows, TextScale = scale };
+        for (var i = 0; i < 6; i++)
+            panel.Children.Add(new Border { Height = 40 });
+        Layout(panel);
+        return (int)System.Math.Round((Width + 12) / (panel.Children[0].Bounds.Width + 12));
+    }
+
+    [Theory]
+    [InlineData(150, 2.0, true, 300)]
+    [InlineData(150, 1.5, true, 225)]
+    [InlineData(150, 0.8, true, 150)]
+    [InlineData(150, 2.0, false, 150)]
+    public void EffectiveMinWidth_ByScaleAndOptIn_FollowsTextOnlyAboveFullScale(double min, double scale, bool follows, double expected) {
+        Assert.Equal(expected, UniformFlowPanel.EffectiveMinWidth(min, scale, follows));
+    }
+
+    [Fact]
+    public void Measure_FollowingTextAtDoubleScale_FitsFewerColumns() {
+        Assert.Equal(3, ColumnsAt(2, true));
+        Assert.Equal(6, ColumnsAt(2, false));
+    }
+
+    [Fact]
+    public void Measure_FollowingTextBelowFullScale_KeepsTheBaseColumns() {
+        Assert.Equal(ColumnsAt(1, true), ColumnsAt(0.8, true));
+    }
 }

@@ -53,7 +53,7 @@
         <ItemsControl ItemsSource="{Binding Cards}" layout:WidgetBoard.Stretch="True">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <layout:UniformFlowPanel MinItemWidth="150" ColumnSpacing="12" RowSpacing="12"
+                    <layout:UniformFlowPanel MinItemWidth="150" MinItemWidthFollowsText="True" ColumnSpacing="12" RowSpacing="12"
                                              DragGrip="Marked" ConfineDrag="True"
                                              Order="{Binding CardOrder.Order, Mode=TwoWay}"/>
                 </ItemsPanelTemplate>
