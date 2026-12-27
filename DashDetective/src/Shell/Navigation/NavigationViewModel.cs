@@ -175,6 +175,9 @@ public partial class NavigationViewModel : ViewModelBase {
     /// (the modal covers the whole window, so the shell owns it). UI-only; carries no state.</summary>
     public event Action? HelpRequested;
 
+    /// <summary>The Help button's tooltip; the shell sets it from the live bindings.</summary>
+    [ObservableProperty] private string _helpToolTip = "Help";
+
     /// <summary>Whether a drag-to-dock gesture is in progress, which dims the bar in place so it reads
     /// as being moved. UI-only and never persisted — the view sets it around the gesture.</summary>
     [ObservableProperty]
