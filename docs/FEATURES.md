@@ -977,7 +977,10 @@ Three places need to say more, and they are the ones a name has to disambiguate 
 - **The Toolkit's row actions** repeated "Copy command" and "Pin to the top of the list" 31 times each.
   They now name the command they act on, and the row body names its command and its default action
   (`ToolkitEntry.AccessibleName`), since its tooltip leads with the action instead.
-- **The widget fold chevron** announced its glyph, "▾". It takes the panel's title.
+- **The widget fold chevron** announced its glyph, "▾". It takes the panel's title, and as a `FoldButton`
+  (a Button subclass with an ExpandCollapse automation peer) it reports Expanded or Collapsed. Not a
+  ToggleButton, whose checked states Fluent would need undone; it borrows Button's style key so the chevron
+  rules still match.
 - **The Toolkit pin button** names the action it would take now (`ToolkitEntry.PinName` / `PinTooltip`), so a
   pinned row offers "Unpin". The log Export tooltip lists the five formats the dialog offers, and the nav-bar style
   segments in Settings carry a name and tooltip like their siblings.

@@ -17,10 +17,11 @@
                         <StackPanel x:Name="PART_Header" DockPanel.Dock="Top" Spacing="2"
                                     Margin="{StaticResource WidgetHeaderMargin}">
                             <Grid ColumnDefinitions="Auto,Auto,Auto,*">
-                                <!-- The fold chevron, present only for a panel handed a store. A plain
-                                     Button rather than a ToggleButton: Fluent's checked/pressed states
-                                     would all need undoing, and the shared Button.bare already strips
-                                     the chrome. WidgetBoard.TryGetHandle refuses a drag with a button in
+                                <!-- The fold chevron, present only for a panel handed a store. A
+                                     FoldButton (a Button that exposes ExpandCollapse to UI Automation)
+                                     rather than a ToggleButton: Fluent's checked/pressed states would
+                                     all need undoing, and the shared Button.bare already strips the
+                                     chrome. WidgetBoard.TryGetHandle refuses a drag with a button in
                                      its path, which is what lets this share a header with the drag — so
                                      the taller target below also means slightly more of the header
                                      refuses a drag, all of it inside the panel's own padding band.
@@ -31,14 +32,14 @@
                                      header row; the negative margin then bleeds over the panel's padding,
                                      and is negative so it does NOT feed back into measure — a MinHeight
                                      would make every folding card taller instead. -->
-                                <Button Grid.Column="0" x:Name="PART_Collapse" Classes="bare"
+                                <controls:FoldButton Grid.Column="0" x:Name="PART_Collapse" Classes="bare"
                                         AutomationProperties.Name="{TemplateBinding Title}"
                                         Width="22" Margin="0,-4,6,-4"
                                         VerticalAlignment="Stretch" VerticalContentAlignment="Center"
                                         IsVisible="{TemplateBinding Collapse,
                                                     Converter={x:Static ObjectConverters.IsNotNull}}">
                                     <TextBlock x:Name="PART_ChevronGlyph"/>
-                                </Button>
+                                </controls:FoldButton>
                                 <TextBlock Grid.Column="1" Classes="panelTitle"
                                            VerticalAlignment="Center"
                                            Text="{TemplateBinding Title}"
