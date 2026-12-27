@@ -175,6 +175,9 @@ public partial class NavigationViewModel : ViewModelBase {
     /// (the modal covers the whole window, so the shell owns it). UI-only; carries no state.</summary>
     public event Action? HelpRequested;
 
+    /// <summary>The Help button's tooltip; the shell sets it from the live bindings.</summary>
+    [ObservableProperty] private string _helpToolTip = "Help";
+
     /// <summary>Whether a drag-to-dock gesture is in progress, which dims the bar in place so it reads
     /// as being moved. UI-only and never persisted — the view sets it around the gesture.</summary>
     [ObservableProperty]
@@ -288,6 +291,16 @@ public partial class NavigationViewModel : ViewModelBase {
     public double RailThickness(bool horizontal) =>
         horizontal ? HorizontalBarHeight : VerticalRailWidth(IsRailCollapsed);
 
+    /// <summary>The footer avatar's diameter at 100% text.</summary>
+    internal const double BaseAvatarSize = 32;
+
+    /// <summary>The footer avatar's diameter. Grows with text above 100%, as the rail does, or wide
+    /// initials at 150% were cropped by the circle.</summary>
+    public double AvatarSize => Math.Max(1, _textScale) * BaseAvatarSize;
+
+    /// <summary>Half of <see cref="AvatarSize"/>, so the avatar stays a circle as it grows.</summary>
+    public CornerRadius AvatarCornerRadius => new(AvatarSize / 2);
+
     // Grows with text above 100% only: the icons do not shrink with smaller text.
     private double VerticalRailWidth(bool collapsed) =>
         Math.Max(1, _textScale) * (collapsed ? CollapsedRailWidth : ExpandedRailWidth);
@@ -322,6 +335,8 @@ public partial class NavigationViewModel : ViewModelBase {
         ForgetBarHeight();
         _labeledShellWidth = 0;
         OnPropertyChanged(nameof(RailWidth));
+        OnPropertyChanged(nameof(AvatarSize));
+        OnPropertyChanged(nameof(AvatarCornerRadius));
         UpdateAutoCollapse();
     }
 

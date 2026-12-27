@@ -1091,4 +1091,14 @@ public class ProcessesViewModelTests {
         }
         public void ShowProperties(IntPtr owner, int pid) => Calls.Add((owner, pid));
     }
+
+    [Fact]
+    public void SetTextScale_LargerText_WidensTheScrollThreshold() {
+        var (viewModel, _) = Create();
+
+        viewModel.SetTextScale(1.5);
+
+        Assert.True(viewModel.MinTableWidth > ProcessTableLayout.MinTableWidth);
+        Assert.Equal(ProcessTableLayout.MinTableWidthAt(1.5), viewModel.MinTableWidth);
+    }
 }

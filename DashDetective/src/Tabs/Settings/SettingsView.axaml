@@ -428,12 +428,16 @@
                         </StackPanel>
                         <Border Grid.Column="1" Classes="segments">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Button Classes="bare" Command="{Binding Nav.ExpandCommand}">
+                                <Button Classes="bare" Command="{Binding Nav.ExpandCommand}"
+                                        AutomationProperties.Name="Expanded"
+                                        ToolTip.Tip="Show the navigation bar with labels">
                                     <Border Classes="seg" Classes.selected="{Binding !Nav.IsCollapsed}">
                                         <TextBlock Text="Expanded"/>
                                     </Border>
                                 </Button>
-                                <Button Classes="bare" Command="{Binding Nav.CollapseCommand}">
+                                <Button Classes="bare" Command="{Binding Nav.CollapseCommand}"
+                                        AutomationProperties.Name="Icons only"
+                                        ToolTip.Tip="Collapse the navigation bar to icons only">
                                     <Border Classes="seg" Classes.selected="{Binding Nav.IsCollapsed}">
                                         <TextBlock Text="Icons only"/>
                                     </Border>

@@ -164,6 +164,13 @@ public partial class ProcessesViewModel : ViewModelBase, IRefreshablePage, ILive
     /// present — a table too narrow for them scrolls sideways rather than dropping any.</summary>
     public string ColumnLayout => ProcessTableLayout.Definitions(_columnOrder);
 
+    /// <summary>The width below which the table scrolls sideways. Follows the text scale, or a larger Text
+    /// size would run its columns together instead of scrolling.</summary>
+    [ObservableProperty] private double _minTableWidth = ProcessTableLayout.MinTableWidth;
+
+    /// <summary>Reports the text scale (from the view: a resource has no converter-free path to here).</summary>
+    public void SetTextScale(double textScale) => MinTableWidth = ProcessTableLayout.MinTableWidthAt(textScale);
+
     // Where each cell sits. The header cells and the row template bind their Grid.Column to these, so a
     // reorder moves the cells rather than rebuilding the table.
     public int NameColumn => _columnOrder.IndexOf(ProcessColumnId.Name);

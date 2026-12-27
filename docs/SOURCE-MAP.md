@@ -115,6 +115,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 a reader still reports null/0 honestly and the consumer picks the
                                 wording, because it differs (Processes wants "Unknown", Network
                                 "PID 1234"))
+      TextScaleWatch.cs        (a view's way to learn the text scale: watches the TextSizeCaption resource
+                                and reports Caption / 12. For a table whose pixel minimums must grow with
+                                the text; a view model cannot read a resource itself)
       OverlapGuard.cs          (refuses a second poll while one is in flight; three pages had
                                 hand-rolled the same bool-and-finally. LAST-WRITE-LOSES on purpose,
                                 which is right for a timer and wrong for user-driven work — File
@@ -167,7 +170,10 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 class only; the fade is Border.revealFlash's transition)
       ThemeResources.cs        (brush/shadow/radius lookups for visuals built in code. Asks with the
                                 element's ActualThemeVariant: FindResource returns null for every
-                                palette brush, all of which live in a theme dictionary)
+                                palette brush, all of which live in a theme dictionary. Uses
+                                TryFINDResource: TryGetResource reads only the element's own
+                                dictionary, so the chart axis text sat at its 10px fallback at
+                                every text size)
 ```
 
 ## `src/Shared/Charts`
@@ -198,7 +204,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  the padding of whatever hosted it; RateLabels builds the three value labels
                                  for a throughput axis. Pure geometry: text is MEASURED by the control,
                                  which alone has the typeface, and COMPOSED here, which is what keeps the
-                                 layout rules testable with no render backend)
+                                 layout rules testable with no render backend). MinHeightForLabels is the
+                                 floor Sparkline measures against so two end labels never overlap at large
+                                 text; the style MinHeight alone is fixed pixels and does not grow)
         ChartStatus.cs          (the cold-start wording, one place for the four pages that show it. Clears
                                  as soon as a chart has TWO samples — enough to draw a line — not when the
                                  window finally fills: a trace growing in from the right already says data
@@ -690,7 +698,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 (the account picture: the AccountPicture\Users\{SID} registry index
                                  first, since that is what Windows itself maintains, then the tiles in
                                  %PUBLIC%\AccountPictures\{SID} for a stale or missing index. Tries 448
-                                 downward, NOT the 1080 Windows also stores — the avatar is 32px. Holds
+                                 downward, NOT the 1080 Windows also stores — the avatar is 32–64px. Holds
                                  UnsupportedUserPictureProvider too. Reads only; nothing here writes)
         LinuxUserPictureProvider.cs
                                 (~/.face, then ~/.face.icon, then the AccountsService icon cached per user
@@ -1484,7 +1492,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  Between the toolbar and the page sit the TWO banners, in a StackPanel so
                                  a confirmation cannot displace a live warning: the amber resource alert,
                                  pinned, and the green NoticeService confirmation below it, which takes
-                                 itself down. Its message is trimmed with the full text on a tooltip,
+                                 itself down. Both messages are trimmed with the full text on a tooltip,
                                  since an export names a path and a deep one is exactly the case worth
                                  reading. Esc dismisses the confirmation first and the warning only if
                                  there is no confirmation. Notify(string) is the forwarder view
@@ -1493,6 +1501,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  read the current page's titled widgets and pageSection-marked cards
                                  for the nav bar's section list,
                                  on each page change and each open; a pick is scrolled and flashed here)
+      KeyHint.cs                (appends the live keys bound to a shortcut to a tooltip: "action (keys)";
+                                 BackHint, RefreshHint and the Live, Export, Help and search tooltips use it)
       BackHint.cs               (the toolbar Back button's tooltip: "Back to <page> (<key>)", the key read
                                  from the live ShortcutBindings so a rebind shows. Pure, the RefreshHint
                                  shape, so it is testable without constructing the shell)
@@ -2388,6 +2398,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  feed; per-disk Read/Write from IPhysicalDiskThroughputSampler; NVMe Temp
                                  from DiskTemperatureProvider (IOCTL health log). IRefreshablePage/
                                  ILiveSamplingPage/IActivatablePage/IDisposable.)
+      PartitionsTableLayout.cs  the Partitions panel's MinWidth (440 at 100 % text) times the text scale;
+                                the view derives the scale from the TextSizeCaption resource
 ```
 
 ## `src/Tabs/Processes`

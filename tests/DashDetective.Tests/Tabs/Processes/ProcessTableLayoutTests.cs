@@ -53,4 +53,24 @@ public class ProcessTableLayoutTests {
         // CPU has the worst minimum-to-weight ratio (72 / 0.85), so it is what sets the threshold.
         Assert.Equal(72d / 0.85 * 7.5 + 24, ProcessTableLayout.MinTableWidth, 3);
     }
+
+    [Fact]
+    public void MinTableWidthAt_OneHundredPercent_IsTheAuthoredFloor() {
+        Assert.Equal(ProcessTableLayout.MinTableWidth, ProcessTableLayout.MinTableWidthAt(1), 3);
+    }
+
+    [Fact]
+    public void MinTableWidthAt_LargerText_ScalesTheColumnsButNotTheGaps() {
+        var gaps = ProcessTableLayout.Spacing * (ProcessColumns.Count - 1);
+        var columns = ProcessTableLayout.MinTableWidth - gaps;
+
+        Assert.Equal(columns * 1.5 + gaps, ProcessTableLayout.MinTableWidthAt(1.5), 3);
+        Assert.Equal(columns * 2 + gaps, ProcessTableLayout.MinTableWidthAt(2), 3);
+    }
+
+    [Fact]
+    public void MinTableWidthAt_UnusableScale_ActsAsOneHundredPercent() {
+        Assert.Equal(ProcessTableLayout.MinTableWidth, ProcessTableLayout.MinTableWidthAt(0), 3);
+        Assert.Equal(ProcessTableLayout.MinTableWidth, ProcessTableLayout.MinTableWidthAt(double.NaN), 3);
+    }
 }

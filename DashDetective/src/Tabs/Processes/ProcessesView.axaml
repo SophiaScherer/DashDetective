@@ -134,11 +134,12 @@
         <!-- Selection box, on rows and on group headers. Hand-drawn on the shared Button.bare rather
              than a Fluent CheckBox, for the same reason the chevron is: that template carries a fixed
              20px box and its own minimum height, which set the row height between them and undid the
-             tightening the rest of this file does. Told to be 15px, this one is 15px.
+             tightening the rest of this file does. Sized by the Subhead rung (15px at 100 %), so the box
+             grows with the text beside it.
              .on is every row selected, .some is a group holding only part of its rows. -->
         <Style Selector="Button.checkBox">
-            <Setter Property="Width" Value="15"/>
-            <Setter Property="Height" Value="15"/>
+            <Setter Property="Width" Value="{DynamicResource TextSizeSubhead}"/>
+            <Setter Property="Height" Value="{DynamicResource TextSizeSubhead}"/>
             <Setter Property="Margin" Value="0,0,9,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -432,7 +433,7 @@
                     <!-- Tab fills in a running process name from what has been typed. -->
                     <controls:SearchField x:Name="FilterBox" HorizontalAlignment="Left"
                                           VerticalAlignment="Center"
-                                          MaxWidth="360" Height="30"
+                                          MaxWidth="360" MinHeight="30"
                                           IconSize="{StaticResource IconSizeSmall}" TextSize="{DynamicResource TextSizeBody}"
                                           ContentPadding="10,0" IconGap="8,0,0,0"
                                           PlaceholderText="Filter by name or PID"
@@ -457,7 +458,7 @@
                  width there, so one long process name would widen the table past the window and leave
                  the scrollbar up for good. MinWidth then takes over once the window is narrower than
                  the columns need. -->
-            <Grid RowDefinitions="Auto,*" MinWidth="{x:Static vm:ProcessTableLayout.MinTableWidth}"
+            <Grid RowDefinitions="Auto,*" MinWidth="{Binding MinTableWidth}"
                   Width="{Binding #TableScroll.Viewport.Width}">
 
             <!-- Sticky column header: each cell sorts by its column. Left columns put the arrow after

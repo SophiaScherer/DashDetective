@@ -160,6 +160,9 @@ toolbar, `Alt+←`, and the mouse's back button (XButton1). The decisions inside
   glyph (the `navBtn` treatment), and the key and mouse button are reported unhandled.
 - **The tooltip names where Back goes** ("Back to Processes (Alt+←)"), through `BackHint`, and reads the key
   from the live bindings, so a rebind shows there too.
+- **Every shortcut tooltip reads the live bindings.** The toolbar's Live, Refresh and Export, the nav bar's
+  Help and the search field all build their text through `KeyHint.With`, and `MainWindowViewModel` re-raises
+  them from `ShortcutBindings.Changed`. Refresh names every key bound to it ("F5 / Ctrl+R"), not just F5.
 - **File Explorer goes first.** On that tab, `Alt+←` resolves to its own folder back as well as to page
   Back, and the shell offers them in that order (`ShortcutCatalog.Resolve`). While the folder trail has
   somewhere to go, the press steps back a folder. At the trail's start the tab reports it unhandled, and
@@ -593,7 +596,9 @@ seven categories at once and navigates to whatever is picked, revealing it in pl
   what games, renders and large copies look like; and free space **skips unlettered volumes**, because
   Recovery/EFI partitions sit near-full by design and alerting on them is a banner that never clears. The
   shell shows the inline warning below the toolbar, with copy built from the breach (`×` dismisses the
-  current one; a different resource taking over clears the dismissal).
+  current one; a different resource taking over clears the dismissal). The message trims with an
+  ellipsis and carries its full text on a tooltip, as the confirmation does (work item 148): it names the
+  worst device, which can be long, and untrimmed it ran under the `×` on a narrow window or at large text.
 - **Alert bells.** The five per-resource on/off flags (`AlertCpuEnabled` … `AlertLowDiskFreeEnabled`, the
   existing keys) are one `AlertSwitches` instance (`src/Services/SystemMetrics`) that the shell builds and
   hands to the pages, so a flip anywhere is the state it persists and re-arms the watcher from — at once,
@@ -867,8 +872,23 @@ reading:
   above 100 % only: the rail's icons do not shrink with smaller text, and a collapsed rail
   narrowed to 80 % let its scroll bar cover half of every icon. The toolbar clock's reserved width
   (`MainWindowViewModel.ClockWidth`) scales with the text across the whole range, since it holds
-  nothing but text, or at 200 % the time was cut to "11:07:". **This is where the feature breaks next:** any new pixel dimension around text needs the
+  nothing but text, or at 200 % the time was cut to "11:07:". The nav footer's avatar
+  (`NavigationViewModel.AvatarSize`, work item 151) grows with the rail, above 100 % only, since its
+  initials sat in a fixed 32px circle that cropped wide pairs from about 150 %. **This is where the feature breaks next:** any new pixel dimension around text needs the
   same treatment.
+- **Card text trims, and card minimums follow the text.** A stat card's label, value and caption, and a
+  Performance tile's label and value, carry `CharacterEllipsis` and a tooltip of the full text, so a long
+  disk model or GPU name cannot overrun a card at 150 px or at large text. The card's value and unit are
+  one `TextBlock` of two `Run`s, because a horizontal `StackPanel` measures its children unbounded and
+  would never trim. The Dashboard and Performance card grids set `MinItemWidthFollowsText`, so
+  `UniformFlowPanel` multiplies the minimum by the text scale above 100 % (the nav rail's rule): at 200 %
+  a card is 300 px, or its main value trimmed to "17…". The panel reads the scale from the
+  `TextSizeCaption` resource and keeps the arithmetic in `EffectiveMinWidth`.
+- **Short charts with end labels.** A stat card's or per-core cell's chart keeps both axis ends, and its
+  style `MinHeight` is fixed pixels, so the two labels overlapped from about 150 % on a narrow card.
+  `Sparkline` now floors its measured height at `ChartAxis.MinHeightForLabels` (two label heights plus a
+  gap, plus the time footer when it has one), so the plot grows with the text instead of dropping an end.
+  A chart with fewer than two value labels reserves nothing.
 
 **Verified by measurement.** The height of the same label, in pixels, across both scales:
 
@@ -961,6 +981,9 @@ Three places need to say more, and they are the ones a name has to disambiguate 
   (a Button subclass with an ExpandCollapse automation peer) it reports Expanded or Collapsed. Not a
   ToggleButton, whose checked states Fluent would need undone; it borrows Button's style key so the chevron
   rules still match.
+- **The Toolkit pin button** names the action it would take now (`ToolkitEntry.PinName` / `PinTooltip`), so a
+  pinned row offers "Unpin". The log Export tooltip lists the five formats the dialog offers, and the nav-bar style
+  segments in Settings carry a name and tooltip like their siblings.
 
 **The banners are live regions.** The resource alert is `Assertive` — it reports a condition the user did
 not ask about — and the confirmation is `Polite`. Both are gated by **Announce updates** (default on),
@@ -1277,6 +1300,11 @@ diagonal hatch. `TreeView` selection/hover colours are overridden to `AccentSoft
 and the Fluent default hover is suppressed (it otherwise greys the whole ancestor chain, since a
 `TreeViewItem`'s `:pointerover` is true when the pointer is over any descendant).
 
+**The file list's column drops follow text scale.** `FileExplorerTableLayout` still measures the header grid's
+own width, but multiplies each column minimum by the text scale (`TextScaleWatch`, via the view), so at 150 %
+Modified and then Type drop at a width where 100 % kept them, and Name and Size always stay. The Size cell
+ellipsizes like the others instead of being cut at its column edge.
+
 **Sorting, hidden files & contextual refresh (enhancement).** Three follow-on features, all kept
 tab-local except the shared refresh seam:
 - **Column sorting.** The `NAME / TYPE / MODIFIED / SIZE` headers are clickable (`Button.pick`
@@ -1558,6 +1586,11 @@ behind it that must not be quietly undone:
   the row list's vertical scrollbar is inside the scrolled content, so it sits off screen until you
   scroll right (the wheel still works). Pinning it to the viewport means taking it out of the
   shared-width content, which is exactly what the header's 30px gutter exists to keep aligned.
+- **The table follows text scale.** The column minimums are widths of text, so `MinTableWidthAt` multiplies
+  them by the scale (the gaps stay put) and the grid's `MinWidth` binds to `ProcessesViewModel.MinTableWidth`;
+  the view feeds the scale from `TextScaleWatch`, which reads the Caption rung. Columns still never drop —
+  a 150 % table scrolls sideways sooner. The filter box has a `MinHeight` of 30 rather than a `Height`, and
+  the row checkbox is the Subhead rung square (15px at 100 %), so both grow with the text beside them.
 - **Columns are drag-reorderable and persisted.** `ProcessColumnId` + `ProcessColumns` (one table of
   per-column minimum width and weight) + `ProcessColumnOrder` (the codec). Each cell binds its
   `Grid.Column` to a view-model index, so a reorder moves cells rather than rebuilding the table.
@@ -2165,6 +2198,14 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   `*` row, so it is what shrinks and scrolls while the header and tabs stay. The scrim is a stretched
   `Border` in the shell's `Panel`, inside the `ScaleHost`, so nothing in the layer holds a size and the
   card recenters on maximize, restore and edge drags. `ModalCardTests` pins the class and the missing Width.
+- **Body lines space by adding, not by fixing** (work item 99). The copy set `LineHeight` 21 and 19, and
+  at 150 % text the body font is 21px in a 19px line box, so wrapped lines overlapped. It now adds
+  `LineSpacing` (3.5 and 2) to the font's own line box, which grows with the text, and keeps 100 % where
+  it was. `TextScaleTests.NoViewAuthorsALineHeightLiteral` keeps a fixed line height out of every view.
+- **The key column fits its widest chip** (work item 147). It was a fixed 150, and from about 120 % text
+  "Backspace / Alt+Up" spilled into the description. It is now `Auto` in one `SharedSizeGroup` scoped to
+  the whole table, so it fits the widest chip at any text size and every group's descriptions still start
+  on one line. A rebind that produces a longer chip widens it the same way.
 
 ## Storage
 
@@ -2187,6 +2228,15 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   Each drive card's header carries the **low-free-space alert bell** beside its health pill — one shared
   flag (`StorageViewModel.LowDiskSpaceAlert`, handed to every `DriveCard`), placed on the drive because
   the alert is about the usage bar beneath it. See *Settings → Alert bells*.
+  The **Read / Write / Temp readouts stack label over value in a wrapping row** (work item 162): a
+  side-by-side "Write 245.3 MB/s" needs more than a third of a 280px card even at 100 % text, so it ran into
+  its neighbor long before text scale made it worse. Equal trimmed columns were tried first and rejected:
+  at 200 % a third of the card cut a rate to its first digits. A reading that does not fit moves to the next
+  line instead, so none is overlapped or cut.
+  The **Partitions table follows text scale**: every cell and header trims with an ellipsis (cells carry
+  their full text as a tooltip) over an 8px column gap, and the panel's `MinWidth` is `PartitionsTableLayout`'s
+  440px times the text scale, pushed by the view from the `TextSizeCaption` resource. The Network idiom, but
+  the floor grows rather than columns dropping, since every column here is a fact about the volume.
 
 ## Hardware
 
@@ -2328,6 +2378,9 @@ shape now exists once. Six rules, all load-bearing:
 1. **A titled panel is a `WidgetPanel`.** `Title`, `Subtitle`, `HeaderLead` (content against the title),
    `HeaderContent` (content at the far end), `WidgetId` as `{page}.{slug}`. A surviving
    `Border Classes="panel"` is a *surface* — a pane, the Help modal, a drive card — not a widget.
+   The header gives `HeaderContent` only the width the title and lead leave, so **text placed there must
+   carry its own `TextTrimming` and a tooltip of the full text** (Performance's Spec, the Dashboard's
+   adapter name, Network's connection summary) — a bare `TextBlock` is cut at the edge with no ellipsis.
    It can also **fold shut from a header chevron or a double-click of the heading**, opt-in by handing it
    a `WidgetCollapse`; the Settings page is the only caller today. The chevron's hit target is the
    Processes table's `Button.chev` idiom — stretched, bleeding over the panel's padding with a *negative*

@@ -48,4 +48,22 @@ public class FileExplorerTableLayoutTests {
 
         Assert.False(FileExplorerTableLayout.ShowType(200));
     }
+
+    [Fact]
+    public void VisibleCount_LargerText_DropsColumnsAtTheDesignWidth() {
+        Assert.Equal(4, FileExplorerTableLayout.VisibleCount(DesignWidth, 1));
+        Assert.True(FileExplorerTableLayout.VisibleCount(DesignWidth, 1.5) < 4);
+    }
+
+    [Fact]
+    public void VisibleCount_AnyScale_KeepsNameAndSize() {
+        Assert.Equal(2, FileExplorerTableLayout.VisibleCount(10, 2));
+        Assert.Equal("2.2*,0*,0*,0.9*", FileExplorerTableLayout.Definitions(10, 2));
+    }
+
+    [Fact]
+    public void VisibleCount_UnusableScale_ActsAsOneHundredPercent() {
+        Assert.Equal(FileExplorerTableLayout.VisibleCount(DesignWidth, 1), FileExplorerTableLayout.VisibleCount(DesignWidth, 0));
+        Assert.Equal(FileExplorerTableLayout.VisibleCount(DesignWidth, 1), FileExplorerTableLayout.VisibleCount(DesignWidth, double.NaN));
+    }
 }
