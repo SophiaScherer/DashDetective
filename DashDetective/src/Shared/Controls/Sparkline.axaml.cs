@@ -127,6 +127,8 @@ public partial class Sparkline : UserControl {
 
     public Sparkline() {
         InitializeComponent();
+        // A text scale change rewrites the label size, which the label floor in MeasureOverride reads.
+        ResourcesChanged += (_, _) => InvalidateMeasure();
     }
 
     /// <summary>Line colour.</summary>
@@ -300,8 +302,24 @@ public partial class Sparkline : UserControl {
             return baseSize;
 
         var width = availableSize.Width;
-        var height = ChartAspect.HeightForWidth(width, AspectRatio, MinHeight, MaxHeight);
+        var height = Math.Max(ChartAspect.HeightForWidth(width, AspectRatio, MinHeight, MaxHeight),
+                              LabelFloor());
         return new Size(double.IsFinite(width) ? width : baseSize.Width, height);
+    }
+
+    /// <summary>The height both end labels need, which text scale raises past the style's MinHeight.</summary>
+    private double LabelFloor() {
+        if (!_fixedRange)
+            return 0;
+
+        var count = AxisValueLabels is { Count: > 0 } list
+            ? list.Count
+            : (string.IsNullOrEmpty(AxisMaxLabel) ? 0 : 1) + (string.IsNullOrEmpty(AxisMidLabel) ? 0 : 1)
+                + (string.IsNullOrEmpty(AxisMinLabel) ? 0 : 1);
+        var hasTimes = AxisTimeLabels is { Count: > 0 }
+            || !string.IsNullOrEmpty(AxisStartLabel) || !string.IsNullOrEmpty(AxisEndLabel);
+        var height = TextHeight(Label("0", Brushes.Transparent));
+        return ChartAxis.MinHeightForLabels(height, count, hasTimes ? ChartAxis.Footer(height) : 0);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
@@ -316,13 +334,17 @@ public partial class Sparkline : UserControl {
                 || change.Property == Stroke2Property || change.Property == FillProperty
                 || change.Property == ShowGridProperty || change.Property == GridRowsProperty
                 || change.Property == GridColumnsProperty || change.Property == GridBrushProperty
-                || change.Property == AxisMaxLabelProperty || change.Property == AxisMidLabelProperty
-                || change.Property == AxisMinLabelProperty || change.Property == AxisValueLabelsProperty
-                || change.Property == AxisStartLabelProperty || change.Property == AxisTimeLabelsProperty
                 || change.Property == AxisYTitleProperty || change.Property == AxisXTitleProperty
-                || change.Property == AxisEndLabelProperty || change.Property == StatusTextProperty
-                || change.Property == AxisBrushProperty))
+                || change.Property == StatusTextProperty || change.Property == AxisBrushProperty))
             InvalidateVisual();
+        else if (change.Property == AxisMaxLabelProperty || change.Property == AxisMidLabelProperty
+                 || change.Property == AxisMinLabelProperty || change.Property == AxisValueLabelsProperty
+                 || change.Property == AxisStartLabelProperty || change.Property == AxisTimeLabelsProperty
+                 || change.Property == AxisEndLabelProperty) {
+            // The label floor counts these, so a late change has to re-measure, not only redraw.
+            InvalidateMeasure();
+            InvalidateVisual();
+        }
     }
 
     public override void Render(DrawingContext context) {
@@ -629,7 +651,10 @@ public partial class Sparkline : UserControl {
     private void Rebuild() {
         _data = Parse(Points);
         _data2 = Parse(Points2);
+        var wasFixed = _fixedRange;
         _fixedRange = YMin is double lo && YMax is double hi && hi > lo;
+        if (_fixedRange != wasFixed)
+            InvalidateMeasure();
 
         if (_fixedRange) {
             _yMin = YMin!.Value;
