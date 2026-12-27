@@ -2181,6 +2181,10 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   at 150 % text the body font is 21px in a 19px line box, so wrapped lines overlapped. It now adds
   `LineSpacing` (3.5 and 2) to the font's own line box, which grows with the text, and keeps 100 % where
   it was. `TextScaleTests.NoViewAuthorsALineHeightLiteral` keeps a fixed line height out of every view.
+- **The key column fits its widest chip** (work item 147). It was a fixed 150, and from about 120 % text
+  "Backspace / Alt+Up" spilled into the description. It is now `Auto` in one `SharedSizeGroup` scoped to
+  the whole table, so it fits the widest chip at any text size and every group's descriptions still start
+  on one line. A rebind that produces a longer chip widens it the same way.
 
 ## Storage
 
