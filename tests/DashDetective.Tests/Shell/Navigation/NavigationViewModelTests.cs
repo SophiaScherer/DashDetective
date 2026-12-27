@@ -8,10 +8,44 @@ namespace DashDetective.Tests.Shell.Navigation;
 
 /// <summary>Covers the computed layout properties that place the footer's cluster: <c>ControlsDock</c>
 /// (the Help button) and <c>FooterAvatarDock</c>. Both must stack into a column only on a collapsed
-/// vertical rail, which is too narrow to lay them out side by side; every other state runs across.</summary>
+/// vertical rail, which is too narrow to lay them out side by side; every other state runs across. Also
+/// covers the avatar's size, which grows with the text so its initials are never cropped.</summary>
 public class NavigationViewModelTests {
     private static NavigationViewModel Bar(NavOrientation orientation, bool collapsed) =>
         new() { Orientation = orientation, IsCollapsed = collapsed };
+
+    [Theory]
+    [InlineData(1.0, 32)]
+    [InlineData(1.5, 48)]
+    [InlineData(2.0, 64)]
+    public void AvatarSize_LargeText_GrowsWithTheText(double scale, double expected) {
+        var bar = new NavigationViewModel();
+        bar.SetTextScale(scale);
+
+        Assert.Equal(expected, bar.AvatarSize);
+        Assert.Equal(expected / 2, bar.AvatarCornerRadius.TopLeft);
+    }
+
+    // The rail and its icons keep their size below 100%, so the avatar beside them does too.
+    [Fact]
+    public void AvatarSize_SmallText_KeepsTheAuthoredSize() {
+        var bar = new NavigationViewModel();
+        bar.SetTextScale(0.8);
+
+        Assert.Equal(NavigationViewModel.BaseAvatarSize, bar.AvatarSize);
+    }
+
+    [Fact]
+    public void SetTextScale_AnnouncesTheAvatarSize() {
+        var bar = new NavigationViewModel();
+        var changed = new List<string?>();
+        bar.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        bar.SetTextScale(1.5);
+
+        Assert.Contains(nameof(NavigationViewModel.AvatarSize), changed);
+        Assert.Contains(nameof(NavigationViewModel.AvatarCornerRadius), changed);
+    }
 
     [Theory]
     [InlineData(NavOrientation.Left, true)]

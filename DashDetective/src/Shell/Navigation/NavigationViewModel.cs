@@ -288,6 +288,16 @@ public partial class NavigationViewModel : ViewModelBase {
     public double RailThickness(bool horizontal) =>
         horizontal ? HorizontalBarHeight : VerticalRailWidth(IsRailCollapsed);
 
+    /// <summary>The footer avatar's diameter at 100% text.</summary>
+    internal const double BaseAvatarSize = 32;
+
+    /// <summary>The footer avatar's diameter. Grows with text above 100%, as the rail does, or wide
+    /// initials at 150% were cropped by the circle.</summary>
+    public double AvatarSize => Math.Max(1, _textScale) * BaseAvatarSize;
+
+    /// <summary>Half of <see cref="AvatarSize"/>, so the avatar stays a circle as it grows.</summary>
+    public CornerRadius AvatarCornerRadius => new(AvatarSize / 2);
+
     // Grows with text above 100% only: the icons do not shrink with smaller text.
     private double VerticalRailWidth(bool collapsed) =>
         Math.Max(1, _textScale) * (collapsed ? CollapsedRailWidth : ExpandedRailWidth);
@@ -322,6 +332,8 @@ public partial class NavigationViewModel : ViewModelBase {
         ForgetBarHeight();
         _labeledShellWidth = 0;
         OnPropertyChanged(nameof(RailWidth));
+        OnPropertyChanged(nameof(AvatarSize));
+        OnPropertyChanged(nameof(AvatarCornerRadius));
         UpdateAutoCollapse();
     }
 
