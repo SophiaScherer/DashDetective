@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -9,9 +10,12 @@ namespace DashDetective.Tabs.Storage;
 
 public partial class StorageView : UserControl {
     private StorageViewModel? _boundViewModel;
+    private double _textScale = 1;
 
     public StorageView() {
         InitializeComponent();
+        // The Partitions floor scales with the text, and the Caption rung is what the type scale rewrites.
+        this.GetResourceObservable("TextSizeCaption").Subscribe(new CaptionSizeObserver(this));
     }
 
     protected override void OnDataContextChanged(EventArgs e) {
@@ -22,8 +26,10 @@ public partial class StorageView : UserControl {
 
         _boundViewModel = DataContext as StorageViewModel;
 
-        if (_boundViewModel is not null)
+        if (_boundViewModel is not null) {
             _boundViewModel.RevealRequested += OnRevealRequested;
+            _boundViewModel.SetTextScale(_textScale);
+        }
     }
 
     /// <summary>
@@ -50,4 +56,22 @@ public partial class StorageView : UserControl {
         this.GetVisualDescendants()
             .OfType<Border>()
             .FirstOrDefault(border => border.Tag is int tag && tag == diskNumber);
+
+    private sealed class CaptionSizeObserver : IObserver<object?> {
+        private readonly StorageView _view;
+
+        public CaptionSizeObserver(StorageView view) => _view = view;
+
+        public void OnNext(object? value) {
+            if (value is not double size)
+                return;
+
+            _view._textScale = PartitionsTableLayout.ScaleOf(size);
+            _view._boundViewModel?.SetTextScale(_view._textScale);
+        }
+
+        public void OnError(Exception error) { }
+
+        public void OnCompleted() { }
+    }
 }

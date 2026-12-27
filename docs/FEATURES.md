@@ -2214,6 +2214,10 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   its neighbor long before text scale made it worse. Equal trimmed columns were tried first and rejected:
   at 200 % a third of the card cut a rate to its first digits. A reading that does not fit moves to the next
   line instead, so none is overlapped or cut.
+  The **Partitions table follows text scale**: every cell and header trims with an ellipsis (cells carry
+  their full text as a tooltip) over an 8px column gap, and the panel's `MinWidth` is `PartitionsTableLayout`'s
+  440px times the text scale, pushed by the view from the `TextSizeCaption` resource. The Network idiom, but
+  the floor grows rather than columns dropping, since every column here is a fact about the volume.
 
 ## Hardware
 
