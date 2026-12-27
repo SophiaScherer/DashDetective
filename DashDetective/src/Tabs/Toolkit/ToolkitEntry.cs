@@ -59,7 +59,15 @@ public sealed partial class ToolkitEntry : ObservableObject {
     /// <summary>Whether the user has pinned this command to the top of the list. Observable so the star
     /// redraws on the row that was clicked, without the whole list having to be rebuilt to show it.
     /// Persisted by command text — see <see cref="ToolkitPins"/>.</summary>
-    [ObservableProperty] private bool _isPinned;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PinName), nameof(PinTooltip))]
+    private bool _isPinned;
+
+    /// <summary>The pin button's screen-reader name: the action it would take now, naming the command.</summary>
+    public string PinName => (IsPinned ? "Unpin " : "Pin ") + Command + (IsPinned ? " from the top of the list" : " to the top of the list");
+
+    /// <summary>The pin button's tooltip, which flips with <see cref="IsPinned"/>.</summary>
+    public string PinTooltip => IsPinned ? "Unpin from the top of the list" : "Pin to the top of the list";
 
     /// <summary>Whether running this raises a UAC prompt, so the row can warn before it is clicked
     /// rather than surprising the user with a consent dialog.</summary>
