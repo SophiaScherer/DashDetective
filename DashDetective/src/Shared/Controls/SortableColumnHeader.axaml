@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:DashDetective.Shared.Controls"
              x:Class="DashDetective.Shared.Controls.SortableColumnHeader"
              x:Name="Root" x:CompileBindings="False">
     <!-- One sortable column header: a chrome-less button wrapping the label and its ↑/↓ arrow, so the
@@ -13,6 +14,13 @@
             HorizontalContentAlignment="{Binding #Root.ContentAlignment}"
             Padding="{Binding #Root.ContentInset}"
             Command="{Binding #Root.Column.SortCommand}">
+        <!-- The arrow is a glyph, so the name says the sort in words. -->
+        <AutomationProperties.Name>
+            <MultiBinding Converter="{x:Static controls:SortableColumnHeader.NameConverter}">
+                <Binding Path="#Root.Text"/>
+                <Binding Path="#Root.Column.Arrow"/>
+            </MultiBinding>
+        </AutomationProperties.Name>
         <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
             <TextBlock Classes="sortArrow" Text="{Binding #Root.Column.Arrow}"
                        IsVisible="{Binding #Root.ArrowFirst}"/>

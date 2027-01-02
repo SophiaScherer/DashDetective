@@ -139,7 +139,7 @@ Avalonia's Fluent theme already draws a focus ring, and the styles written again
 matched. Phase 7 added **accessible names**: one style points a Button's
 `AutomationProperties.Name` at its tooltip, since an icon-only button otherwise announces its content's
 type name. **Verify names through UI Automation against the running app** — they cannot be seen on
-screen, and 360 of 711 interactive elements are still unnamed, 283 of them the Processes table. Phase 8 added **reduce motion**, and two selector
+screen, and some interactive elements outside the Processes table are still unnamed. Phase 8 added **reduce motion**, and two selector
 rules with it: a bare type selector matches the EXACT type (`Window` never matches `MainWindow` — use
 `:is(Window)`), and a rule undoing a transition must sit in the file that declares it, since a local
 style outranks an app-level one. Phase 9 added **keyboard widget reordering**
@@ -152,7 +152,7 @@ Phase 10 added **text scale**: every
 `FontSize` in the app now comes from the `TextSize*` ladder in Dimensions.axaml, which `ThemeService`
 rewrites — see the sweep exception in the styling rules. Two containers had to learn to grow with it (the
 toolbar row and the navigation rail); a fixed size holding scaled text is where this breaks next. Still
-to come: the Processes table's names and making the accent follow a color-vision mode. **Every option on that card is switchable off** — that is the rule the pass is built on, so do not
+to come: making the accent follow a color-vision mode. **Every option on that card is switchable off** — that is the rule the pass is built on, so do not
 add one that is always on. Read the *Accessibility* entry in [docs/FEATURES.md](docs/FEATURES.md) before
 touching it; two things there are easy to undo by accident — `ThemeService` is still the only code that
 writes to `Application.Current`, and each visual root needs its own `ScaleHost`.

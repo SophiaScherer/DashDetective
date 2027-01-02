@@ -574,7 +574,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                         literal scan covers it for that reason. The input is always a
                                         GhostCompletionBox, which draws the rest of a suggestion after the
                                         caret for Tab to accept and consumes Tab only when one was
-                                        actually accepted, so a field with no suggestions still tabs on)
+                                        actually accepted, so a field with no suggestions still tabs on.
+                                        It also names its text box after the placeholder, which UI
+                                        Automation does not do by itself)
         Sparkline, StatCard, ChartLegend, InfoRow
                                        (reusable widgets; StatCard.Selectable is opt-in and adds the
                                         shared card.selectable hover for a card that is also a click
@@ -2473,6 +2475,11 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                                          rows. Process.Kill only requests termination, so
                                                          a row used to go on the request alone and come
                                                          back on the next poll)
+                                ProcessRow.cs           (row VM. SelectName / ExpandName are its controls'
+                                                         screen-reader names, notified only when name,
+                                                         selection or expansion changes: every row is
+                                                         updated on each poll and the list is not
+                                                         virtualized)
                                 ProcessRowClick.cs      (pure rule: does a click deselect? Plain single left
                                                          click on the sole selected row only. Decided on the
                                                          press and applied on the tap, so a double-click's

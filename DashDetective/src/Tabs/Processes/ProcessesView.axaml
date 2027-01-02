@@ -72,7 +72,8 @@
                     <Grid Grid.Column="{Binding #Page.((vm:ProcessesViewModel)DataContext).NameColumn}"
                           Margin="{Binding IndentMargin}" ColumnDefinitions="Auto,Auto,Auto,*">
                         <Button Grid.Column="0" Classes="bare checkBox" Classes.on="{Binding IsSelected}"
-                                Click="OnRowCheckClick">
+                                Click="OnRowCheckClick"
+                                AutomationProperties.Name="{Binding SelectName}">
                             <Border>
                                 <TextBlock Text="✓" IsVisible="{Binding IsSelected}"/>
                             </Border>
@@ -80,7 +81,8 @@
                         <!-- The Panel holds the slot open on rows with no chevron. -->
                         <Panel Grid.Column="1"
                                Width="{Binding #Page.((vm:ProcessesViewModel)DataContext).ChevronSlotWidth}">
-                            <Button Classes="bare chev" Click="OnChevronClick" IsVisible="{Binding HasChildren}">
+                            <Button Classes="bare chev" Click="OnChevronClick" IsVisible="{Binding HasChildren}"
+                                    AutomationProperties.Name="{Binding ExpandName}">
                                 <TextBlock Text="{Binding ChevronGlyph}"/>
                             </Button>
                         </Panel>
@@ -530,7 +532,7 @@
                                     Classes.on="{Binding AppsAllSelected}"
                                     Classes.some="{Binding AppsSomeSelected}"
                                     Tag="{x:Static vm:ProcessCategory.App}"
-                                    ToolTip.Tip="Select every process in this group">
+                                    ToolTip.Tip="{Binding AppsSelectTip}">
                                 <Border>
                                     <!-- Both glyphs are laid on one Panel; exactly one is ever visible. -->
                                     <Panel>
@@ -542,7 +544,8 @@
                             <!-- The chevron and the caption are one button, so the whole heading folds
                                  the group. The select-all box beside it keeps its own click. -->
                             <Button Classes="bare" Click="OnGroupToggleClick"
-                                    Tag="{x:Static vm:ProcessCategory.App}">
+                                    Tag="{x:Static vm:ProcessCategory.App}"
+                                    AutomationProperties.Name="{Binding AppsFoldName}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <TextBlock Classes="groupChev" Text="{Binding AppsChevron}"/>
                                     <TextBlock Text="{Binding AppsHeader}"/>
@@ -560,7 +563,7 @@
                                     Classes.on="{Binding BackgroundAllSelected}"
                                     Classes.some="{Binding BackgroundSomeSelected}"
                                     Tag="{x:Static vm:ProcessCategory.Background}"
-                                    ToolTip.Tip="Select every process in this group">
+                                    ToolTip.Tip="{Binding BackgroundSelectTip}">
                                 <Border>
                                     <!-- Both glyphs are laid on one Panel; exactly one is ever visible. -->
                                     <Panel>
@@ -572,7 +575,8 @@
                             <!-- The chevron and the caption are one button, so the whole heading folds
                                  the group. The select-all box beside it keeps its own click. -->
                             <Button Classes="bare" Click="OnGroupToggleClick"
-                                    Tag="{x:Static vm:ProcessCategory.Background}">
+                                    Tag="{x:Static vm:ProcessCategory.Background}"
+                                    AutomationProperties.Name="{Binding BackgroundFoldName}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <TextBlock Classes="groupChev" Text="{Binding BackgroundChevron}"/>
                                     <TextBlock Text="{Binding BackgroundHeader}"/>
@@ -590,7 +594,7 @@
                                     Classes.on="{Binding WindowsAllSelected}"
                                     Classes.some="{Binding WindowsSomeSelected}"
                                     Tag="{x:Static vm:ProcessCategory.Windows}"
-                                    ToolTip.Tip="Select every process in this group">
+                                    ToolTip.Tip="{Binding WindowsSelectTip}">
                                 <Border>
                                     <!-- Both glyphs are laid on one Panel; exactly one is ever visible. -->
                                     <Panel>
@@ -602,7 +606,8 @@
                             <!-- The chevron and the caption are one button, so the whole heading folds
                                  the group. The select-all box beside it keeps its own click. -->
                             <Button Classes="bare" Click="OnGroupToggleClick"
-                                    Tag="{x:Static vm:ProcessCategory.Windows}">
+                                    Tag="{x:Static vm:ProcessCategory.Windows}"
+                                    AutomationProperties.Name="{Binding WindowsFoldName}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <TextBlock Classes="groupChev" Text="{Binding WindowsChevron}"/>
                                     <TextBlock Text="{Binding WindowsHeader}"/>

@@ -47,7 +47,9 @@ public partial class ProcessRow : ObservableObject {
     public ProcessCategory Category { get; }
 
     /// <summary>Image name. Observable only to stay correct across the rare PID reuse.</summary>
-    [ObservableProperty] private string _name;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectName), nameof(ExpandName))]
+    private string _name;
 
     [ObservableProperty] private string _status;
     [ObservableProperty] private IBrush _statusBrush;
@@ -63,7 +65,9 @@ public partial class ProcessRow : ObservableObject {
 
     /// <summary>Whether this row is the current selection. Selection state, not process data, so the
     /// keyed-diff <see cref="Update"/> deliberately leaves it untouched across polls.</summary>
-    [ObservableProperty] private bool _isSelected;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectName))]
+    private bool _isSelected;
 
     /// <summary>Depth in the process tree: 0 for a top-level entry, deeper for a collapsed app's
     /// children. Drives the left indent so a child's name sits under its parent's.</summary>
@@ -74,7 +78,9 @@ public partial class ProcessRow : ObservableObject {
 
     /// <summary>Whether this entry's children are currently revealed. Drives the chevron glyph; the view
     /// model owns the authoritative expanded set, so this is kept in sync on each rebuild.</summary>
-    [ObservableProperty] private bool _isExpanded;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExpandName))]
+    private bool _isExpanded;
 
     /// <summary>Left indent for the name cell, derived from <see cref="Depth"/>. The chevron and dot live
     /// inside the name column, so indenting here never shifts the PID/CPU/… columns out of alignment.</summary>
@@ -82,6 +88,13 @@ public partial class ProcessRow : ObservableObject {
 
     /// <summary>Chevron glyph: ▾ when expanded, ▸ when collapsed.</summary>
     public string ChevronGlyph => IsExpanded ? "▾" : "▸";
+
+    /// <summary>The checkbox's screen-reader name: the action it would take now. The PID tells apart
+    /// processes that share an image name.</summary>
+    public string SelectName => $"{(IsSelected ? "Deselect" : "Select")} {Name}, PID {PidText}";
+
+    /// <summary>The chevron's screen-reader name, on the same terms as <see cref="SelectName"/>.</summary>
+    public string ExpandName => $"{(IsExpanded ? "Collapse" : "Expand")} {Name}, PID {PidText}";
 
     partial void OnDepthChanged(int value) => OnPropertyChanged(nameof(IndentMargin));
     partial void OnIsExpandedChanged(bool value) => OnPropertyChanged(nameof(ChevronGlyph));

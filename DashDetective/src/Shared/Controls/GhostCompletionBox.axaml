@@ -16,7 +16,9 @@
         <TextBlock x:Name="Ghost" IsHitTestVisible="False"
                    Foreground="{DynamicResource TextGhost}"
                    VerticalAlignment="Center" TextTrimming="None" ClipToBounds="True"/>
+        <!-- A placeholder is not a name to UI Automation, so it is set as one. -->
         <TextBox x:Name="Entry" Classes="flat" Padding="0" MinHeight="0" MinWidth="0"
+                 AutomationProperties.Name="{Binding $self.PlaceholderText}"
                  Background="Transparent" VerticalContentAlignment="Center"/>
     </Panel>
 </UserControl>
