@@ -18,7 +18,8 @@ public static class ProcessColumns {
     private static readonly (ProcessColumnId Id, double MinWidth, double Weight)[] Table = {
         (ProcessColumnId.Name, 180, 2.4),
         (ProcessColumnId.Pid, 59, 0.7),
-        (ProcessColumnId.Status, 58, 1),
+        // 102px is "Not responding"; the weight keeps it whole at the floor, which ignores the row insets.
+        (ProcessColumnId.Status, 102, 1.35),
         (ProcessColumnId.Cpu, 72, 0.85),
         (ProcessColumnId.Memory, 68, 0.85),
         (ProcessColumnId.Disk, 66, 0.85),

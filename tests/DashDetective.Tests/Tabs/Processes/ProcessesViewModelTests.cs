@@ -193,7 +193,7 @@ public class ProcessesViewModelTests {
 
         Assert.Equal(1, viewModel.GpuColumn);
         Assert.Equal(2, viewModel.PidColumn);
-        Assert.Equal("2.4*,0.85*,0.7*,1*,0.85*,0.85*,0.85*", viewModel.ColumnLayout);
+        Assert.Equal("2.4*,0.85*,0.7*,1.35*,0.85*,0.85*,0.85*", viewModel.ColumnLayout);
     }
 
     /// <summary>The drag calls MoveColumn on every pointer move, so a wobble that lands on the column's

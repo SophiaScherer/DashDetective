@@ -65,22 +65,25 @@
                      the table. -->
                 <Grid ColumnSpacing="4"
                       layout:GridColumns.Definitions="{Binding #Page.((vm:ProcessesViewModel)DataContext).ColumnLayout}">
-                    <!-- Name cell: a depth indent + a fixed 16px chevron slot + status dot + name, all
+                    <!-- Name cell: a depth indent + a chevron slot (16px, wider at large text) + status dot + name, all
                          inside the name column so revealing children never shifts the other columns.
                          The slot is reserved even without a chevron so parent and child names line
                          up. Name is pinned leftmost, so this cell never moves. -->
                     <Grid Grid.Column="{Binding #Page.((vm:ProcessesViewModel)DataContext).NameColumn}"
-                          Margin="{Binding IndentMargin}" ColumnDefinitions="Auto,16,Auto,*">
+                          Margin="{Binding IndentMargin}" ColumnDefinitions="Auto,Auto,Auto,*">
                         <Button Grid.Column="0" Classes="bare checkBox" Classes.on="{Binding IsSelected}"
                                 Click="OnRowCheckClick">
                             <Border>
                                 <TextBlock Text="✓" IsVisible="{Binding IsSelected}"/>
                             </Border>
                         </Button>
-                        <Button Grid.Column="1" Classes="bare chev" Click="OnChevronClick"
-                                IsVisible="{Binding HasChildren}">
-                            <TextBlock Text="{Binding ChevronGlyph}"/>
-                        </Button>
+                        <!-- The Panel holds the slot open on rows with no chevron. -->
+                        <Panel Grid.Column="1"
+                               Width="{Binding #Page.((vm:ProcessesViewModel)DataContext).ChevronSlotWidth}">
+                            <Button Classes="bare chev" Click="OnChevronClick" IsVisible="{Binding HasChildren}">
+                                <TextBlock Text="{Binding ChevronGlyph}"/>
+                            </Button>
+                        </Panel>
                         <Ellipse Grid.Column="2" Width="7" Height="7" Margin="0,0,9,0"
                                  VerticalAlignment="Center" Fill="{Binding StatusBrush}"/>
                         <TextBlock Grid.Column="3" Classes="cellName" VerticalAlignment="Center"
@@ -90,6 +93,7 @@
                                Classes="cellNum cellPid" Text="{Binding PidText}"/>
                     <TextBlock Grid.Column="{Binding #Page.((vm:ProcessesViewModel)DataContext).StatusColumn}"
                                Text="{Binding Status}" FontSize="{DynamicResource TextSizeSmall}"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}"
                                Foreground="{Binding StatusTextBrush}"/>
                     <TextBlock Grid.Column="{Binding #Page.((vm:ProcessesViewModel)DataContext).CpuColumn}"
                                Classes="cpuCell"
@@ -114,7 +118,7 @@
 
         <!-- Expand/collapse chevron: a chrome-less button (the shared Button.bare) in the name cell. Its
              16px slot is reserved on every row (empty when the entry has no children) so names stay
-             aligned parent-to-child; only that slot is local here.
+             aligned parent-to-child; only that slot is local here, and it widens once the glyph outgrows 16px.
 
              The hit target is that whole column, top of the row to bottom. Button.bare zeroes Padding and
              MinHeight, so left alone the button measures to the glyph and leaves a dead band above and below
@@ -124,8 +128,8 @@
              NOT feed back into measure — a MinHeight would make every row taller instead. KEEP THE MARGIN IN STEP
              WITH Border.procRow's Padding below. -->
         <Style Selector="Button.chev">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="VerticalAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0,-7"/>
@@ -301,6 +305,26 @@
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
         </Style>
 
+        <!-- The filter row. Wide, the actions dock right and the filter fills what is left;
+             .stacked (set from the view's width) gives the filter the top line to itself and lets the
+             actions wrap under it. These live here because a local value would outrank the switch. -->
+        <Style Selector="DockPanel.filterRow > WrapPanel">
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+        </Style>
+        <Style Selector="DockPanel.filterRow > controls|SearchField">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="MaxWidth" Value="360"/>
+        </Style>
+        <Style Selector="DockPanel.filterRow.stacked > WrapPanel">
+            <Setter Property="DockPanel.Dock" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="ItemsAlignment" Value="End"/>
+        </Style>
+        <Style Selector="DockPanel.filterRow.stacked > controls|SearchField">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="MaxWidth" Value="Infinity"/>
+        </Style>
+
         <!-- End task: a destructive-action button. Reddish when enabled (a row is selected), muted
              when disabled. Red is a fixed semantic colour (readable in both themes). -->
         <Style Selector="Button.endTask">
@@ -370,70 +394,69 @@
 
         <!-- ===== Process table ===== -->
         <Border Grid.Row="1" Classes="panel" Padding="0" ClipToBounds="True">
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,*,Auto">
 
-            <!-- Filter and actions. The filter narrows the three groups to matching processes; Ctrl+F
-                 or "/" puts the caret here and Esc clears it. End task and Properties sit on this row
-                 rather than up in the summary strip, beside the rows they act on. Docked children
-                 claim the right edge in declaration order, so Properties is outermost. -->
+            <!-- Filter and actions. The filter narrows the three groups to matching processes; "/" puts
+                 the caret here and Esc clears it. End task and Properties sit on this row
+                 rather than up in the summary strip, beside the rows they act on. -->
             <Border Grid.Row="0" Padding="16,8" BorderBrush="{DynamicResource Hairline}"
                     BorderThickness="0,0,0,1" Background="{DynamicResource CardBackground}">
                 <!-- The actions are declared BEFORE the filter, and the filter is the fill child, so
                      the buttons claim their natural width first and the field gives up space as the
                      window narrows. The other way round, the field held its 300px and "End task" was
-                     clipped to two letters. Docked children take the right edge in declaration order,
-                     so Options ends up outermost. -->
-                <DockPanel LastChildFill="True">
-                    <!-- View options. Overlay-free popup keeps the rest of the window hoverable;
-                         close-on-outside-click is emulated in code-behind, the same way File Explorer's
-                         options flyout does it. -->
-                    <Panel DockPanel.Dock="Right" Margin="8,0,0,0">
-                        <ToggleButton x:Name="OptionsButton" Classes="optionsToggle" Content="Options ▾"/>
-                        <Popup x:Name="OptionsPopup" PlacementTarget="{Binding #OptionsButton}"
-                               Placement="BottomEdgeAlignedRight" VerticalOffset="6"
-                               IsLightDismissEnabled="False"
-                               IsOpen="{Binding #OptionsButton.IsChecked, Mode=TwoWay}">
-                            <!-- A popup is its own visual root, so it carries the interface scale itself. -->
-                            <controls:ScaleHost Scale="{DynamicResource UiScale}">
-                                <Border Background="{DynamicResource CardBackground}"
-                                        BorderBrush="{DynamicResource Hairline}" BorderThickness="1"
-                                        CornerRadius="8" Padding="12" BoxShadow="{StaticResource ShadowPopup}">
-                                    <StackPanel Spacing="10">
-                                        <!-- Both start off: folding a section or re-sorting is usually a
-                                             glance rather than a preference. -->
-                                        <CheckBox Classes="optionCheck" Content="Remember collapsed sections"
-                                                  IsChecked="{Binding RememberCollapsedGroups}"/>
-                                        <CheckBox Classes="optionCheck" Content="Remember sort order"
-                                                  IsChecked="{Binding RememberSort}"/>
-                                        <Border Height="1" Background="{DynamicResource Hairline}"/>
-                                        <!-- The column order IS remembered by default, so this is the way back. -->
-                                        <Button Classes="action" Content="Reset column order"
-                                                HorizontalAlignment="Stretch"
-                                                Command="{Binding ResetColumnOrderCommand}"/>
-                                    </StackPanel>
-                                </Border>
-                            </controls:ScaleHost>
-                        </Popup>
-                    </Panel>
+                     clipped to two letters. Once too narrow for both, the row stacks instead. -->
+                <DockPanel x:Name="FilterRow" Classes="filterRow" LastChildFill="True">
+                    <WrapPanel LineSpacing="8">
+                        <!-- The unseen text holds the count's room, so selecting a row cannot re-wrap the
+                             actions and move the rows under the pointer. -->
+                        <Panel Margin="12,0" VerticalAlignment="Center">
+                            <TextBlock Classes="cardSub" Text="888 selected" Opacity="0"
+                                       AutomationProperties.AccessibilityView="Raw"/>
+                            <TextBlock Classes="cardSub" HorizontalAlignment="Right"
+                                       Text="{Binding SelectionText}" IsVisible="{Binding HasSelection}"/>
+                        </Panel>
+                        <Button Classes="endTask" Content="End task"
+                                Command="{Binding RequestEndTaskCommand}"
+                                IsEnabled="{Binding HasSelection}"/>
+                        <Button Classes="action" Content="Properties"
+                                Margin="8,0,0,0" Click="OnPropertiesClick"
+                                IsEnabled="{Binding HasSelection}"/>
 
-                    <Button DockPanel.Dock="Right" Classes="action" Content="Properties"
-                            Margin="8,0,0,0" Click="OnPropertiesClick"
-                            IsEnabled="{Binding HasSelection}"/>
-                    <Button DockPanel.Dock="Right" Classes="endTask" Content="End task"
-                            Command="{Binding RequestEndTaskCommand}"
-                            IsEnabled="{Binding HasSelection}"/>
-                    <TextBlock DockPanel.Dock="Right" Classes="cardSub" VerticalAlignment="Center"
-                               Margin="12,0" Text="{Binding SelectionText}"
-                               IsVisible="{Binding HasSelection}"/>
-                    <TextBlock DockPanel.Dock="Right" Classes="cardSub" VerticalAlignment="Center"
-                               TextAlignment="Right" TextWrapping="Wrap"
-                               Foreground="{DynamicResource OrangeText}" Text="{Binding ActionMessage}"
-                               IsVisible="{Binding ActionMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <!-- View options. Overlay-free popup keeps the rest of the window hoverable;
+                             close-on-outside-click is emulated in code-behind, the same way File Explorer's
+                             options flyout does it. -->
+                        <Panel Margin="8,0,0,0">
+                            <ToggleButton x:Name="OptionsButton" Classes="optionsToggle" Content="Options ▾"/>
+                            <Popup x:Name="OptionsPopup" PlacementTarget="{Binding #OptionsButton}"
+                                   Placement="BottomEdgeAlignedRight" VerticalOffset="6"
+                                   IsLightDismissEnabled="False"
+                                   IsOpen="{Binding #OptionsButton.IsChecked, Mode=TwoWay}">
+                                <!-- A popup is its own visual root, so it carries the interface scale itself. -->
+                                <controls:ScaleHost Scale="{DynamicResource UiScale}">
+                                    <Border Background="{DynamicResource CardBackground}"
+                                            BorderBrush="{DynamicResource Hairline}" BorderThickness="1"
+                                            CornerRadius="8" Padding="12" BoxShadow="{StaticResource ShadowPopup}">
+                                        <StackPanel Spacing="10">
+                                            <!-- Both start off: folding a section or re-sorting is usually a
+                                                 glance rather than a preference. -->
+                                            <CheckBox Classes="optionCheck" Content="Remember collapsed sections"
+                                                      IsChecked="{Binding RememberCollapsedGroups}"/>
+                                            <CheckBox Classes="optionCheck" Content="Remember sort order"
+                                                      IsChecked="{Binding RememberSort}"/>
+                                            <Border Height="1" Background="{DynamicResource Hairline}"/>
+                                            <!-- The column order IS remembered by default, so this is the way back. -->
+                                            <Button Classes="action" Content="Reset column order"
+                                                    HorizontalAlignment="Stretch"
+                                                    Command="{Binding ResetColumnOrderCommand}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </controls:ScaleHost>
+                            </Popup>
+                        </Panel>
+                    </WrapPanel>
 
                     <!-- Tab fills in a running process name from what has been typed. -->
-                    <controls:SearchField x:Name="FilterBox" HorizontalAlignment="Left"
-                                          VerticalAlignment="Center"
-                                          MaxWidth="360" MinHeight="30"
+                    <controls:SearchField x:Name="FilterBox" VerticalAlignment="Center" MinHeight="30"
                                           IconSize="{StaticResource IconSizeSmall}" TextSize="{DynamicResource TextSizeBody}"
                                           ContentPadding="10,0" IconGap="8,0,0,0"
                                           PlaceholderText="Filter by name or PID"
@@ -595,6 +618,14 @@
 
             </Grid>
             </ScrollViewer>
+
+            <!-- Under the table, because any selection change clears the message: above it, the rows would
+                 jump on the first click of a double-click. Outside the scrollers, so it stays in view. -->
+            <Border Grid.Row="2" Padding="16,8" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,1,0,0"
+                    IsVisible="{Binding ActionMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Classes="cardSub" TextAlignment="Right" TextWrapping="Wrap"
+                           Foreground="{DynamicResource OrangeText}" Text="{Binding ActionMessage}"/>
+            </Border>
         </Grid>
         </Border>
 
