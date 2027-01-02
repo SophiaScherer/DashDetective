@@ -116,7 +116,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 wording, because it differs (Processes wants "Unknown", Network
                                 "PID 1234"))
       TextScaleWatch.cs        (a view's way to learn the text scale: watches the TextSizeCaption resource
-                                and reports Caption / 12. For a table whose pixel minimums must grow with
+                                and reports Caption / 12. For pixel minimums and layouts that must follow
                                 the text; a view model cannot read a resource itself)
       OverlapGuard.cs          (refuses a second poll while one is in flight; three pages had
                                 hand-rolled the same bool-and-finally. LAST-WRITE-LOSES on purpose,
@@ -2347,6 +2347,11 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  Refresh used to drop the selection back to the CPU. The rebuild also
                                  carries each surviving disk's and GPU's MetricHistory (and the GPU's
                                  per-engine charts) over, keyed by disk number / LUID.)
+                                PerformanceRailLayout.cs (when a rail card's reading moves under its name.
+                                                         The view sets a style class from TextScaleWatch,
+                                                         and BOTH placements are styles: a local value in
+                                                         the markup would outrank the stacked one. The
+                                                         rail's MinWidth is wider while stacked)
                                 CpuSpeedFormatter.cs    (Speed tile: the WMI base clock × the PDH clock
                                                          ratio, as GHz; "—" when either is missing)
                                 MemoryCacheFormatter.cs (Cached tile: bytes → binary GB, "—" when the

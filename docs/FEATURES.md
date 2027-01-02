@@ -1697,8 +1697,14 @@ is the only view worth having, and hiding a second disk or GPU behind a switch m
 were missing hardware. An old `settings.json` still carrying that key loads fine, since the store ignores
 members `AppSettings` no longer has (`SchemaVersion` stays 1). The **adapter row** shows both directions,
 "↓ receive" over "↑ send", each in its own series tint — under the adapter's name a receive-only figure described half its
-traffic. This is the one chart on which every grid line is labelled both ways, both axes are named, and the
-per-core / per-engine cells carry their two ends; see the charting grades in AGENTS.md. Self-contained tab under `src/Tabs/Performance/` (`PerformanceView` +
+traffic. **Above about 120 % text the reading moves under the name**, on every card alike
+(`PerformanceRailLayout`): beside it, the name was trimmed to nothing in the rail's width. The column is not
+widened, since the detail pane needs the room. An adapter's pair shares one line there only if it fits, and a
+trimmed name or sub-label shows its full text as a tooltip (the card's note shows elsewhere on the card).
+The rail's minimum also rises from 180 to 210 while stacked, or a long rate ran past its card. This is the
+one chart on which every grid line is labelled both ways, both axes are named, and the per-core / per-engine
+cells carry their two ends; see the charting grades in AGENTS.md.
+Self-contained tab under `src/Tabs/Performance/` (`PerformanceView` +
 `PerformanceViewModel`), master-detail like File Explorer via **`ISelfScrollingPage`**, reusing the
 selectable-item pattern (`NavItem` / `FilterOption`) and shared styles. Series colours come from
 `ChartPalette` through `ThemeService.BrushFor`, keyed by each row's `ChartSeries` identity — this tab
