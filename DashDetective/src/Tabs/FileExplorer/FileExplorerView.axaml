@@ -86,7 +86,9 @@
 
         <!-- ===== File list ===== -->
         <!-- colHead / colHead.active / sortArrow are shared (src/Shared/Styles/SharedStyles.axaml). -->
+        <!-- The resting fill is a setter: a local value on the Border would outrank hover and selection. -->
         <Style Selector="Border.fileRow">
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="14,6"/>
             <Setter Property="BorderBrush" Value="{DynamicResource RowLine}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
@@ -384,48 +386,66 @@
                      below are what stands in for it: the previous folder's rows are neither shown nor
                      clickable while the new one is read. -->
                 <Panel Grid.Row="1">
-                    <ScrollViewer x:Name="FileListScroll" HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding VisibleEntries}">
-                            <!-- Virtualized: a large folder would otherwise realize every row's border,
-                                 grid, glyph and four text blocks up front and freeze the UI for seconds. -->
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <VirtualizingStackPanel/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="fe:FileEntry">
-                                    <Border Classes="fileRow" Classes.selected="{Binding IsSelected}"
-                                            Background="Transparent"
-                                            Tapped="OnEntryTapped" DoubleTapped="OnEntryDoubleTapped">
-                                        <!-- Columns come from the page view model, not the entry, so every
-                                             row and the header share one definition and stay aligned. -->
-                                        <Grid ColumnSpacing="8"
-                                              layout:GridColumns.Definitions="{Binding $parent[UserControl].((fe:FileExplorerViewModel)DataContext).ColumnLayout}">
-                                            <Grid Grid.Column="0" ColumnDefinitions="Auto,*">
-                                                <Path Grid.Column="0" Data="{Binding Glyph}"
-                                                      Stroke="{Binding IconBrush}" StrokeThickness="1.5"
-                                                      StrokeLineCap="Round" StrokeJoin="Round"
-                                                      Width="{StaticResource IconSize}" Height="{StaticResource IconSize}" Stretch="Uniform"
-                                                      VerticalAlignment="Center" Margin="0,0,9,0"/>
-                                                <TextBlock Grid.Column="1" Classes="cellName"
-                                                           Text="{Binding Name}"/>
-                                            </Grid>
-                                            <TextBlock Grid.Column="1" Classes="cellMeta"
-                                                       Text="{Binding TypeName}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       IsVisible="{Binding $parent[UserControl].((fe:FileExplorerViewModel)DataContext).ShowTypeColumn}"/>
-                                            <TextBlock Grid.Column="2" Classes="cellMeta"
-                                                       Text="{Binding ModifiedText}"
-                                                       IsVisible="{Binding $parent[UserControl].((fe:FileExplorerViewModel)DataContext).ShowModifiedColumn}"/>
-                                            <TextBlock Grid.Column="3" Classes="cellSize"
-                                                       Text="{Binding SizeText}"/>
+                    <!-- A ListBox for keyboard selection and UI Automation; Border.fileRow still paints every
+                         state. Auto-scroll is off so a sort or a watcher refresh never jumps to an off-screen
+                         selection. -->
+                    <ListBox x:Name="FileList" ItemsSource="{Binding VisibleEntries}"
+                             SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                             SelectionMode="Single" AutoScrollToSelectedItem="False"
+                             Focusable="True" IsTabStop="False"
+                             Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             AutomationProperties.Name="Files">
+                        <!-- Virtualized: a large folder would otherwise realize every row's border,
+                             grid, glyph and four text blocks up front and freeze the UI for seconds. -->
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <!-- A bare presenter, not based on Fluent's theme, so its fills and insets never apply. -->
+                        <ListBox.ItemContainerTheme>
+                            <ControlTheme TargetType="ListBoxItem" x:DataType="fe:FileEntry">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <ContentPresenter Content="{TemplateBinding Content}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                    </ControlTemplate>
+                                </Setter>
+                            </ControlTheme>
+                        </ListBox.ItemContainerTheme>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="fe:FileEntry">
+                                <Border Classes="fileRow" Classes.selected="{Binding IsSelected}"
+                                        DoubleTapped="OnEntryDoubleTapped">
+                                    <!-- Columns come from the page view model, not the entry, so every
+                                         row and the header share one definition and stay aligned. -->
+                                    <Grid ColumnSpacing="8"
+                                          layout:GridColumns.Definitions="{Binding $parent[UserControl].((fe:FileExplorerViewModel)DataContext).ColumnLayout}">
+                                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*">
+                                            <Path Grid.Column="0" Data="{Binding Glyph}"
+                                                  Stroke="{Binding IconBrush}" StrokeThickness="1.5"
+                                                  StrokeLineCap="Round" StrokeJoin="Round"
+                                                  Width="{StaticResource IconSize}" Height="{StaticResource IconSize}" Stretch="Uniform"
+                                                  VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                            <TextBlock Grid.Column="1" Classes="cellName"
+                                                       Text="{Binding Name}"/>
                                         </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                                        <TextBlock Grid.Column="1" Classes="cellMeta"
+                                                   Text="{Binding TypeName}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding $parent[UserControl].((fe:FileExplorerViewModel)DataContext).ShowTypeColumn}"/>
+                                        <TextBlock Grid.Column="2" Classes="cellMeta"
+                                                   Text="{Binding ModifiedText}"
+                                                   IsVisible="{Binding $parent[UserControl].((fe:FileExplorerViewModel)DataContext).ShowModifiedColumn}"/>
+                                        <TextBlock Grid.Column="3" Classes="cellSize"
+                                                   Text="{Binding SizeText}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
                     <TextBlock Classes="cardSub" HorizontalAlignment="Center" VerticalAlignment="Center"
                                IsVisible="{Binding IsLoading}" Text="Loading…"/>

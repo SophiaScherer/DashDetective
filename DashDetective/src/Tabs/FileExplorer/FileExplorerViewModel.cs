@@ -33,6 +33,10 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
     /// from sort/filter/Refresh), so the view can reset the file list back to the top.</summary>
     public event Action? ScrollToTopRequested;
 
+    /// <summary>Raised just before the list is refilled, which destroys its rows, so the view can keep
+    /// keyboard focus in the list.</summary>
+    public event Action? EntriesResetting;
+
     /// <summary>Clickable file-list column headers, bound one-to-one to the header cells.</summary>
     public SortColumn<FileSortKey> NameSort { get; }
     public SortColumn<FileSortKey> TypeSort { get; }
@@ -286,8 +290,7 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
     // meaningful once a load has completed.
     private FolderReadStatus _readStatus = FolderReadStatus.Ok;
 
-    // When set, the next folder load re-selects this path if it still exists (auto-refresh preserves
-    // the user's selection; navigation leaves it null so selection clears as before).
+    // When set, the next folder load selects this path if it exists (a search jump to a file).
     private string? _reselectPath;
 
     public FileExplorerViewModel()
@@ -388,9 +391,6 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
             SetCurrentFolder(node.FullPath);
     }
 
-    /// <summary>Selects a file-list row (drives the details pane in Phase 4).</summary>
-    public void SelectEntry(FileEntry entry) => entry.IsSelected = true;
-
     /// <summary>Activates a row: folders navigate into themselves; files open in their default app.</summary>
     public void ActivateEntry(FileEntry entry) {
         if (entry.IsDirectory)
@@ -410,9 +410,8 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
     /// Opens the page at a path, for a jump from universal search: a folder is navigated into, a file
     /// has its folder opened with the file selected.
     ///
-    /// Selection rides the same <c>_reselectPath</c> the auto-refresh uses to keep a selection across a
-    /// reload — the folder load is asynchronous either way, so there is nothing to select until it
-    /// lands. The category chips are reset first: arriving at the folder with the file you searched for
+    /// Selection waits in <c>_reselectPath</c>: the folder load is asynchronous, so there is nothing to
+    /// select until it lands. The category chips are reset first: arriving at the folder with the file you searched for
     /// filtered out of the list would be the one outcome worse than not jumping at all.
     /// </summary>
     public void Reveal(string fullPath) {
@@ -536,7 +535,6 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
         if (string.IsNullOrEmpty(CurrentPath))
             return;
 
-        _reselectPath = SelectedEntry?.FullPath;
         // Nobody asked for this one, so it stays silent — same folder, same rows, nothing stale.
         Track(LoadEntriesAsync(CurrentPath, clearFirst: false, showBusy: false));
 
@@ -562,9 +560,8 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
     private async Task LoadEntriesAsync(string path, bool clearFirst, bool showBusy) {
         _pendingPath = path;
         var id = _activeLoadId = ++_loadSeq;
-        // Consume the reselect request up front so only this load restores it (a navigation load,
-        // which leaves it null, still clears the selection below).
-        var reselect = _reselectPath;
+        // Consume the reveal request up front so only this load honours it.
+        var reveal = _reselectPath;
         _reselectPath = null;
 
         if (clearFirst) {
@@ -593,17 +590,19 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
         }
 
         _readStatus = read.Status;
+        // A same-folder reload keeps whatever is selected now; a navigation cleared it above.
+        var reselect = reveal ?? SelectedEntry?.FullPath;
         SelectedEntry = null;
         _allEntries.Clear();
         foreach (var item in read.Items)
-            _allEntries.Add(new FileEntry(item, OnEntrySelected));
+            _allEntries.Add(new FileEntry(item));
         RebuildVisibleEntries();
 
-        // Auto-refresh keeps the user's selection: re-select the same path if it survived the change.
+        // Re-select the same path if it survived the change.
         if (reselect is not null)
             foreach (var entry in VisibleEntries)
                 if (string.Equals(entry.FullPath, reselect, PathComparison.Comparison)) {
-                    entry.IsSelected = true;
+                    SelectedEntry = entry;
                     break;
                 }
 
@@ -630,15 +629,13 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
         UpdateFolderMessage();
     }
 
-    private void OnEntrySelected(FileEntry entry) {
-        // Single selection through our own source of truth, as with the tree.
-        if (SelectedEntry is { } prev && !ReferenceEquals(prev, entry))
-            prev.IsSelected = false;
+    // SelectedEntry is the one source of truth; the row highlight follows it.
+    partial void OnSelectedEntryChanged(FileEntry? oldValue, FileEntry? newValue) {
+        if (oldValue is not null)
+            oldValue.IsSelected = false;
+        if (newValue is not null)
+            newValue.IsSelected = true;
 
-        SelectedEntry = entry;
-    }
-
-    partial void OnSelectedEntryChanged(FileEntry? value) {
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasNoSelection));
     }
@@ -689,14 +686,12 @@ public partial class FileExplorerViewModel : ViewModelBase, ISelfScrollingPage, 
 
         // One Reset rather than a Clear plus an Add per row: a 5,000-entry folder is otherwise
         // ~5,000 layout invalidations on the UI thread.
+        // A list box drops its selection on a Reset and writes null back, so hold it across.
+        var selected = SelectedEntry;
+        EntriesResetting?.Invoke();
         VisibleEntries.Reset(filtered);
+        SelectedEntry = selected is not null && filtered.Contains(selected) ? selected : null;
         UpdateFolderMessage();
-
-        // Drop a selection that the filter just hid.
-        if (SelectedEntry is { } sel && !filtered.Contains(sel)) {
-            sel.IsSelected = false;
-            SelectedEntry = null;
-        }
     }
 
     // Folders always precede files (the grouping is never inverted by direction); within a group,
