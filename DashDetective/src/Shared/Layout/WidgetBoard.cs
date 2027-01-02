@@ -16,7 +16,8 @@ namespace DashDetective.Shared.Layout;
 ///
 /// The cap is attached here rather than being the child's own <c>MaxWidth</c>: Avalonia's arrange
 /// clamps a stretched child to MaxWidth and then centres it, leaving a dead margin down each side.
-/// <c>MinWidth</c> stays the child's own, so there is one source of truth.
+/// <c>MinWidth</c> stays the child's own, so there is one source of truth; <c>PackWidth</c> only asks for
+/// more before sharing a row.
 ///
 /// The drag itself is <see cref="ReorderablePanel"/>'s; this supplies the layout it works over.
 /// </summary>
@@ -29,6 +30,11 @@ public class WidgetBoard : ReorderablePanel {
     public static readonly AttachedProperty<double> MaxSlotWidthProperty =
         AvaloniaProperty.RegisterAttached<WidgetBoard, Control, double>(
             "MaxSlotWidth", double.PositiveInfinity);
+
+    /// <summary>The room this child wants before it shares a row. Unlike <c>MinWidth</c> it yields to a
+    /// narrower page, so it never pushes the widget off one.</summary>
+    public static readonly AttachedProperty<double> PackWidthProperty =
+        AvaloniaProperty.RegisterAttached<WidgetBoard, Control, double>("PackWidth");
 
     /// <summary>Start a new row at this child even where the previous one had room.</summary>
     public static readonly AttachedProperty<bool> BreakBeforeProperty =
@@ -58,6 +64,10 @@ public class WidgetBoard : ReorderablePanel {
         AffectsParentMeasure<WidgetBoard>(
             WeightProperty, MaxSlotWidthProperty, BreakBeforeProperty, StretchProperty);
         AffectsMeasure<WidgetBoard>(ColumnSpacingProperty, RowSpacingProperty);
+        // AffectsParentMeasure would reach only the presenter a templated child sits in, whose size does
+        // not change, so the board would never pack again.
+        PackWidthProperty.Changed.AddClassHandler<Control>(
+            (child, _) => child.FindAncestorOfType<WidgetBoard>()?.InvalidateMeasure());
     }
 
     /// <summary>Horizontal gap between widgets sharing a row.</summary>
@@ -80,6 +90,11 @@ public class WidgetBoard : ReorderablePanel {
 
     public static void SetMaxSlotWidth(Control control, double value) =>
         control.SetValue(MaxSlotWidthProperty, value);
+
+    public static double GetPackWidth(Control control) => control.GetValue(PackWidthProperty);
+
+    public static void SetPackWidth(Control control, double value) =>
+        control.SetValue(PackWidthProperty, value);
 
     public static bool GetBreakBefore(Control control) => control.GetValue(BreakBeforeProperty);
 
@@ -144,7 +159,7 @@ public class WidgetBoard : ReorderablePanel {
         if (Visible.Count == 0)
             return default;
 
-        BuildSlots();
+        BuildSlots(availableSize.Width);
         RowEnds.AddRange(WidgetBoardLayout.PackRows(_slots.AsSpan(0, Visible.Count),
                                                     availableSize.Width, ColumnSpacing));
         EnsureRowCapacity(RowEnds.Count);
@@ -227,7 +242,7 @@ public class WidgetBoard : ReorderablePanel {
         return finalSize;
     }
 
-    private void BuildSlots() {
+    private void BuildSlots(double availableWidth) {
         if (_slots.Length < Visible.Count) {
             _slots = new WidgetSlot[Visible.Count];
             _slotWidths = new double[Visible.Count];
@@ -239,7 +254,7 @@ public class WidgetBoard : ReorderablePanel {
             var child = Inner(Visible[i]);
             _slots[i] = new WidgetSlot(
                 Math.Max(0, GetWeight(child)),
-                child.MinWidth,
+                WidgetBoardLayout.SlotMinWidth(child.MinWidth, GetPackWidth(child), availableWidth),
                 GetMaxSlotWidth(child),
                 GetBreakBefore(child),
                 GetStretch(child));

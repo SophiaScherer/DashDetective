@@ -2396,7 +2396,10 @@ shape now exists once. Six rules, all load-bearing:
 2. **A page's widgets go in one `WidgetBoard`, never fixed rows.** The board packs rows to fit and caps
    each widget with `WidgetBoard.MaxSlotWidth`, so a wide window buys another column rather than a wider
    widget. `MaxSlotWidth` is attached to the board, not the child's own `MaxWidth`, because Avalonia
-   clamps a stretched child and then *centres* it.
+   clamps a stretched child and then *centres* it. A widget's `MinWidth` is a hard floor, even past the
+   page's edge, so keep it one every window can hold; room that should grow with text size and still yield
+   to a narrow page is `WidgetBoard.PackWidth`, which the board reads as the slot's minimum, capped at its
+   own width.
 3. **Order is dragged by the header and persisted by widget id**, never by index. `WidgetOrders.Resolve`
    drops ids a page no longer has and keeps a newly added widget at its declared position. A strip of
    cards is dragged by the card instead — see *Drag to reorder* below.

@@ -328,7 +328,10 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
 ```
       /Layout
         WidgetBoard.cs          (a page's widgets as one flow: packs rows to fit, caps each widget's width
-                                 so surplus buys a column, and drags by the header to reorder. A
+                                 so surplus buys a column, and drags by the header to reorder.
+                                 PackWidth is a minimum that yields to a narrower page; its handler
+                                 invalidates the board itself, since AffectsParentMeasure would stop
+                                 at an item's presenter. A
                                  ReorderablePanel, so all it owns is the packing and the grip rule.
                                  Children may be generated: it reads a child's slot properties and its
                                  grip THROUGH the presenter an ItemsControl wraps around the item, since
