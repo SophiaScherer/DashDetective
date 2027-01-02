@@ -970,7 +970,7 @@ button has no text content, so Avalonia's automation peer falls back to the cont
 in four lines, and the name cannot drift from the tooltip. A local `AutomationProperties.Name` in markup
 still wins where a control needs to say more.
 
-Three places need to say more, and they are the ones a name has to disambiguate rather than describe:
+These places need to say more, and they are the ones a name has to disambiguate rather than describe:
 
 - **The Dashboard's stat cards** all shared the tooltip "Open in Performance", so six cards announced the
   same thing. `DashboardCard.AccessibleName` leads with the heading and the reading instead.
@@ -984,17 +984,26 @@ Three places need to say more, and they are the ones a name has to disambiguate 
 - **The Toolkit pin button** names the action it would take now (`ToolkitEntry.PinName` / `PinTooltip`), so a
   pinned row offers "Unpin". The log Export tooltip lists the five formats the dialog offers, and the nav-bar style
   segments in Settings carry a name and tooltip like their siblings.
+- **The Processes table's row checkbox and chevron** name the action, the process and its PID
+  (`ProcessRow.SelectName` / `ExpandName`), since image names repeat. No per-row tooltip: hundreds of rows
+  would make hover noise. Each group's select-all tooltip names its group and offers "Deselect" once the
+  group is fully selected, and its fold button reads "Collapse Apps · 6".
+- **A sortable column header** says its sort in words, "NAME, sorted ascending"
+  (`SortableColumnHeader.AccessibleName`), rather than announcing the arrow.
+- **The search and filter fields** take their placeholder as the name, set on the inner text box in
+  `GhostCompletionBox`.
 
 **The banners are live regions.** The resource alert is `Assertive` — it reports a condition the user did
 not ask about — and the confirmation is `Polite`. Both are gated by **Announce updates** (default on),
 which is the one genuinely optional part: announcements can be chatty, whereas a *name* has no
 off-switch worth having.
 
-**What is still unnamed, measured across all nine tabs: 360 of 711 interactive elements.** The remainder
-have no tooltip for the rule to borrow, and **283 of them are the Processes table** — per-row expanders
-and checkboxes, where the fix is table semantics rather than a name per control. The others are Settings
-(45), Performance (10), File Explorer (9), Toolkit (9) and Network (4). Dashboard, Storage and Hardware
-are at zero.
+**A name that is only a glyph counts as unnamed.** Since Avalonia 12.2 a button with no name announces
+its text, so a row checkbox read "✓" and a chevron "▸": not empty, and no more use than empty.
+
+**What is still unnamed, measured across all nine tabs: 33 of 681 interactive elements.** The Processes
+table went from 283 to zero. Left are Settings (25), Network (4), File Explorer (2, the tree's item and
+expander) and Utilities (2, both text boxes). Dashboard, Performance, Storage and Hardware are at zero.
 
 ### The accent is one colour, and a ladder
 

@@ -100,14 +100,20 @@ public partial class ProcessesViewModel : ViewModelBase, IRefreshablePage, ILive
     public SortColumn<ProcessSortKey> GpuSort { get; }
 
     /// <summary>Group header caption for the Apps section (e.g. "Apps · 6").</summary>
-    [ObservableProperty] private string _appsHeader = "Apps";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AppsFoldName))]
+    private string _appsHeader = "Apps";
 
     /// <summary>Group header caption for the Background section (e.g. "Background processes · 127").</summary>
-    [ObservableProperty] private string _backgroundHeader = "Background processes";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackgroundFoldName))]
+    private string _backgroundHeader = "Background processes";
 
     /// <summary>Group header caption for the third section — "Windows processes · 150", or "System
     /// processes · 150" on Linux.</summary>
-    [ObservableProperty] private string _windowsHeader = ProcessGroupNames.SystemHeader;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowsFoldName))]
+    private string _windowsHeader = ProcessGroupNames.SystemHeader;
 
     // ----- Summary strip -----
 
@@ -338,6 +344,9 @@ public partial class ProcessesViewModel : ViewModelBase, IRefreshablePage, ILive
         OnPropertyChanged(nameof(AppsChevron));
         OnPropertyChanged(nameof(BackgroundChevron));
         OnPropertyChanged(nameof(WindowsChevron));
+        OnPropertyChanged(nameof(AppsFoldName));
+        OnPropertyChanged(nameof(BackgroundFoldName));
+        OnPropertyChanged(nameof(WindowsFoldName));
     }
 
     // The group headers' select-all boxes: ticked when the group holds every visible row, dashed when
@@ -348,6 +357,23 @@ public partial class ProcessesViewModel : ViewModelBase, IRefreshablePage, ILive
     public bool BackgroundSomeSelected => IsSomeSelected(Background);
     public bool WindowsAllSelected => IsAllSelected(WindowsProcesses);
     public bool WindowsSomeSelected => IsSomeSelected(WindowsProcesses);
+
+    // The select-all boxes' tooltips, which are also their screen-reader names: each names its group,
+    // and the action flips because clicking a fully selected group clears it.
+    public string AppsSelectTip => SelectGroupTip(AppsAllSelected, "Apps");
+    public string BackgroundSelectTip => SelectGroupTip(BackgroundAllSelected, "Background processes");
+    public string WindowsSelectTip => SelectGroupTip(WindowsAllSelected, ProcessGroupNames.SystemHeader);
+
+    // The fold buttons' screen-reader names, keeping the caption and its count.
+    public string AppsFoldName => FoldName(AppsCollapsed, AppsHeader);
+    public string BackgroundFoldName => FoldName(BackgroundCollapsed, BackgroundHeader);
+    public string WindowsFoldName => FoldName(WindowsCollapsed, WindowsHeader);
+
+    private static string SelectGroupTip(bool allSelected, string group) =>
+        $"{(allSelected ? "Deselect" : "Select")} every process in {group}";
+
+    private static string FoldName(bool collapsed, string header) =>
+        $"{(collapsed ? "Expand" : "Collapse")} {header}";
 
     /// <summary>Whether the End-task confirmation overlay is showing.</summary>
     [ObservableProperty] private bool _confirmVisible;
@@ -970,6 +996,9 @@ public partial class ProcessesViewModel : ViewModelBase, IRefreshablePage, ILive
         OnPropertyChanged(nameof(BackgroundSomeSelected));
         OnPropertyChanged(nameof(WindowsAllSelected));
         OnPropertyChanged(nameof(WindowsSomeSelected));
+        OnPropertyChanged(nameof(AppsSelectTip));
+        OnPropertyChanged(nameof(BackgroundSelectTip));
+        OnPropertyChanged(nameof(WindowsSelectTip));
     }
 
     private ProcessRow? FirstSelected() {

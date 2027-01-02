@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Layout;
+using System.Linq;
 
 namespace DashDetective.Shared.Controls;
 
@@ -25,6 +27,13 @@ public partial class SortableColumnHeader : UserControl {
 
     public static readonly StyledProperty<Thickness> ContentInsetProperty =
         AvaloniaProperty.Register<SortableColumnHeader, Thickness>(nameof(ContentInset));
+
+    /// <summary>Feeds the label and arrow to <see cref="AccessibleName"/>.</summary>
+    public static readonly IMultiValueConverter NameConverter = new FuncMultiValueConverter<object?, string>(
+        values => {
+            var parts = values.ToArray();
+            return AccessibleName(parts[0] as string, parts[1] as string);
+        });
 
     public SortableColumnHeader() {
         InitializeComponent();
@@ -63,4 +72,13 @@ public partial class SortableColumnHeader : UserControl {
         get => GetValue(ContentInsetProperty);
         set => SetValue(ContentInsetProperty, value);
     }
+
+    /// <summary>The header's screen-reader name: the label, plus the direction while it is the sort. Read
+    /// off the arrow alone, which is empty on an inactive column: the active flag changes before it, so
+    /// using both announced the wrong direction first.</summary>
+    internal static string AccessibleName(string? label, string? arrow) => arrow switch {
+        "↑" => $"{label}, sorted ascending",
+        "↓" => $"{label}, sorted descending",
+        _ => label ?? "",
+    };
 }

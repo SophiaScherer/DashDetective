@@ -30,6 +30,44 @@ public class ProcessesViewModelTests {
         return (new ProcessesViewModel(metrics, new FakeSnapshotProvider(processes), interop), interop);
     }
 
+    private static List<string?> Changes(ProcessesViewModel viewModel) {
+        var changes = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        return changes;
+    }
+
+    [Fact]
+    public void GroupSelectTips_NameTheirGroup() {
+        var (viewModel, _) = Create(Proc(1234, 0, "chrome.exe", ProcessCategory.App));
+
+        Assert.Equal("Select every process in Apps", viewModel.AppsSelectTip);
+        Assert.Equal("Select every process in Background processes", viewModel.BackgroundSelectTip);
+        Assert.Equal($"Select every process in {ProcessGroupNames.SystemHeader}", viewModel.WindowsSelectTip);
+    }
+
+    [Fact]
+    public void GroupSelectTip_WholeGroupSelected_OffersDeselectAndNotifies() {
+        var (viewModel, _) = Create(Proc(1234, 0, "chrome.exe", ProcessCategory.App));
+        var changes = Changes(viewModel);
+
+        viewModel.SetGroupSelected(ProcessCategory.App, true);
+
+        Assert.Equal("Deselect every process in Apps", viewModel.AppsSelectTip);
+        Assert.Contains(nameof(ProcessesViewModel.AppsSelectTip), changes);
+    }
+
+    [Fact]
+    public void GroupFoldName_Folded_FlipsKeepingTheCountAndNotifies() {
+        var (viewModel, _) = Create(Proc(1234, 0, "chrome.exe", ProcessCategory.App));
+        Assert.Equal("Collapse Apps · 1", viewModel.AppsFoldName);
+        var changes = Changes(viewModel);
+
+        viewModel.ToggleGroup(ProcessCategory.App);
+
+        Assert.Equal("Expand Apps · 1", viewModel.AppsFoldName);
+        Assert.Contains(nameof(ProcessesViewModel.AppsFoldName), changes);
+    }
+
     /// <summary>
     /// Leaving the tab mid-read must abandon the load rather than let it land. Without this the read
     /// completes off-screen and, on a failure, writes the emptying fallback — which the user then meets
