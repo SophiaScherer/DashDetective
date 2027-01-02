@@ -5,9 +5,10 @@ using System;
 namespace DashDetective.Shared;
 
 /// <summary>
-/// Tells a view what the text scale is, for a table whose pixel minimums have to follow it. The type
+/// Tells a view what the text scale is, for pixel minimums and layouts that have to follow it. The type
 /// scale rewrites the <c>TextSize*</c> resources and nothing else, so the Caption rung measured against
-/// its 100 % size is the scale; a view reports it to its view model, which has no way to read a resource.
+/// its 100 % size is the scale. A view acts on it itself, or reports it to its view model, which has no way
+/// to read a resource.
 /// </summary>
 internal static class TextScaleWatch {
     /// <summary>The Caption rung's size, in px at 100 % text.</summary>

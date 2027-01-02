@@ -46,11 +46,38 @@
             <Setter Property="FontSize" Value="{DynamicResource TextSizeMedium}"/>
         </Style>
 
+        <!-- Where a card's reading sits: beside the name, or under it at large text, where the two no
+             longer fit the rail's width. Both placements live here because a local value would outrank
+             the stacked one. A vertical WrapPanel is a plain column; turned horizontal, an adapter's pair
+             shares a line only when it fits. -->
+        <Style Selector="WrapPanel.resReading">
+            <Setter Property="Grid.Row" Value="0"/>
+            <Setter Property="Grid.Column" Value="2"/>
+            <Setter Property="Orientation" Value="Vertical"/>
+        </Style>
+        <Style Selector="WrapPanel.resReading > StackPanel">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+        <Style Selector=":is(UserControl).stackedReadings StackPanel.resNames">
+            <Setter Property="Grid.ColumnSpan" Value="2"/>
+        </Style>
+        <Style Selector=":is(UserControl).stackedReadings WrapPanel.resReading">
+            <Setter Property="Grid.Row" Value="1"/>
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="Grid.ColumnSpan" Value="2"/>
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="ItemSpacing" Value="8"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style Selector=":is(UserControl).stackedReadings WrapPanel.resReading > StackPanel">
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
     </UserControl.Styles>
 
-    <Grid>
+    <Grid x:Name="Panes">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" MinWidth="180" MaxWidth="360"/>  <!-- resource selector -->
+            <ColumnDefinition Width="220" MinWidth="180" MaxWidth="360"/>  <!-- resource selector; code resets MinWidth by text scale -->
             <ColumnDefinition Width="Auto"/>                               <!-- splitter -->
             <ColumnDefinition Width="*"   MinWidth="220"/>                 <!-- detail pane -->
         </Grid.ColumnDefinitions>
@@ -76,26 +103,30 @@
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                                 <Border Classes="card selectable" Classes.selected="{Binding IsSelected}"
                                         ToolTip.Tip="{Binding NoteTip}">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="*,Auto" ColumnSpacing="8">
                                         <!-- The drag handle, and the only part of the row that is
                                              one. The mark and the hit target are the BORDER: a bare
                                              stroked Path is hit-testable only along its two 1.6px
                                              lines, which is not something a pointer can find. -->
-                                        <Border Grid.Column="0" Background="Transparent" Width="14"
+                                        <Border Grid.Column="0" Grid.RowSpan="2" Background="Transparent" Width="14"
                                                 layout:Reorder.IsGrip="True">
                                             <Path Classes="dragGrip" Data="M0,0 L0,15 M5,0 L5,15"/>
                                         </Border>
-                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Classes="resName" Text="{Binding Name}"/>
-                                            <TextBlock Classes="resSub" Text="{Binding Sub}"/>
+                                        <StackPanel Classes="resNames" Grid.Column="1" Spacing="2"
+                                                    VerticalAlignment="Center">
+                                            <!-- Either can trim in the rail, so each carries its own full
+                                                 text; the card's note still shows elsewhere on it. -->
+                                            <TextBlock Classes="resName" Text="{Binding Name}"
+                                                       ToolTip.Tip="{Binding Name}"/>
+                                            <TextBlock Classes="resSub" Text="{Binding Sub}"
+                                                       ToolTip.Tip="{Binding Sub}"/>
                                         </StackPanel>
                                         <!-- One line per series, tinted like the chart it belongs to: an
                                              adapter's card names the whole adapter, so a receive-only
                                              figure under it described half its traffic. Both lines share
                                              the Unit, which is already the larger of the pair's. -->
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" Spacing="2"
-                                                        HorizontalAlignment="Right">
+                                        <WrapPanel Classes="resReading" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
                                                 <TextBlock Classes="resUnit" Text="{Binding ValueGlyph}"
                                                            IsVisible="{Binding HasSecondSeries}"
                                                            Foreground="{Binding ValueBrush}"/>
@@ -106,7 +137,6 @@
                                                            Foreground="{Binding ValueBrush}"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Spacing="2"
-                                                        HorizontalAlignment="Right"
                                                         IsVisible="{Binding HasSecondSeries}">
                                                 <TextBlock Classes="resUnit" Text="{Binding ValueGlyph2}"
                                                            Foreground="{Binding ValueBrush2}"/>
@@ -115,7 +145,7 @@
                                                 <TextBlock Classes="resUnit" Text="{Binding Unit}"
                                                            Foreground="{Binding ValueBrush2}"/>
                                             </StackPanel>
-                                        </StackPanel>
+                                        </WrapPanel>
                                     </Grid>
                                 </Border>
                             </Button>

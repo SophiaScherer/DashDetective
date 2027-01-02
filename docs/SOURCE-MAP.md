@@ -116,7 +116,7 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 wording, because it differs (Processes wants "Unknown", Network
                                 "PID 1234"))
       TextScaleWatch.cs        (a view's way to learn the text scale: watches the TextSizeCaption resource
-                                and reports Caption / 12. For a table whose pixel minimums must grow with
+                                and reports Caption / 12. For pixel minimums and layouts that must follow
                                 the text; a view model cannot read a resource itself)
       OverlapGuard.cs          (refuses a second poll while one is in flight; three pages had
                                 hand-rolled the same bool-and-finally. LAST-WRITE-LOSES on purpose,
@@ -398,6 +398,10 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  counted in pixels exactly as the framework's clamp counts it; the length is
                                  kept 1e-4 px short so the framework's round-up cannot add a pixel by a
                                  floating-point error. The tests mirror Avalonia's arrange rounding)
+        KeyValuePanel.cs        (InfoRow's two texts. A key wraps once it passes the width the value
+                                 leaves, and the value is guaranteed up to 40 % of the row (KeyCap);
+                                 at half, one-word keys split mid-word at 200 % text. A Grid's Auto
+                                 column cannot say this: it pushed the value out of the card)
         IReorderablePanel.cs    (what ReorderDrag needs of a panel: its items, their arranged boxes and
                                  row ends (SlotRects / SlotRowEnds — raw geometry, not a SlotAt, so the
                                  drag can snapshot it), what a handle is, and the previewed order.
@@ -593,6 +597,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                         lines (flush-right) instead of clipping — see SharedStyles infoVal.
                                         KeyValueGap separates key and value, as in ExpandablePathRow;
                                         without it a long key touched a value that wrapped.
+                                        Its two texts sit in a KeyValuePanel (Shared/Layout), so a
+                                        long key wraps instead of pushing its value out of the card.
                                         Its Mono and Flush variants back the Network tab's IP config)
 ```
 
@@ -2351,6 +2357,11 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  Refresh used to drop the selection back to the CPU. The rebuild also
                                  carries each surviving disk's and GPU's MetricHistory (and the GPU's
                                  per-engine charts) over, keyed by disk number / LUID.)
+                                PerformanceRailLayout.cs (when a rail card's reading moves under its name.
+                                                         The view sets a style class from TextScaleWatch,
+                                                         and BOTH placements are styles: a local value in
+                                                         the markup would outrank the stacked one. The
+                                                         rail's MinWidth is wider while stacked)
                                 CpuSpeedFormatter.cs    (Speed tile: the WMI base clock × the PDH clock
                                                          ratio, as GHz; "—" when either is missing)
                                 MemoryCacheFormatter.cs (Cached tile: bytes → binary GB, "—" when the
