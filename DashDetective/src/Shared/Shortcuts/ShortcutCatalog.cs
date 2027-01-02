@@ -16,21 +16,26 @@ namespace DashDetective.Shared.Shortcuts;
 /// without a render backend.
 /// </summary>
 public static class ShortcutCatalog {
+    // Declared ahead of All: static initializers run in textual order.
+    private static readonly ShortcutRun TabJumps =
+        new("Ctrl+1 … Ctrl+9", "Jump to a tab by position (Dashboard → Settings)");
+
+    private static readonly ShortcutRun ResultArrows = new("↓ / ↑", "Move through the search results");
+
     /// <summary>Every shortcut, in the order Help lists them.</summary>
     public static IReadOnlyList<Shortcut> All { get; } = [
         // ----- Global navigation -----
-        // The nine tab jumps share one Help row; the numpad digits are bound too so the shortcut
-        // works the same either side of the keyboard.
-        Tab(ShortcutId.NavigateTab1, Key.D1, Key.NumPad1,
-            keys: "Ctrl+1 … Ctrl+9", description: "Jump to a tab by position (Dashboard → Settings)"),
-        Tab(ShortcutId.NavigateTab2, Key.D2, Key.NumPad2),
-        Tab(ShortcutId.NavigateTab3, Key.D3, Key.NumPad3),
-        Tab(ShortcutId.NavigateTab4, Key.D4, Key.NumPad4),
-        Tab(ShortcutId.NavigateTab5, Key.D5, Key.NumPad5),
-        Tab(ShortcutId.NavigateTab6, Key.D6, Key.NumPad6),
-        Tab(ShortcutId.NavigateTab7, Key.D7, Key.NumPad7),
-        Tab(ShortcutId.NavigateTab8, Key.D8, Key.NumPad8),
-        Tab(ShortcutId.NavigateTab9, Key.D9, Key.NumPad9),
+        // The numpad digits are bound too, so the jumps work the same either side of the keyboard. The page
+        // names follow the navigation order, which a position jump indexes into.
+        Tab(ShortcutId.NavigateTab1, Key.D1, Key.NumPad1, "Dashboard"),
+        Tab(ShortcutId.NavigateTab2, Key.D2, Key.NumPad2, "File Explorer"),
+        Tab(ShortcutId.NavigateTab3, Key.D3, Key.NumPad3, "Processes"),
+        Tab(ShortcutId.NavigateTab4, Key.D4, Key.NumPad4, "Performance"),
+        Tab(ShortcutId.NavigateTab5, Key.D5, Key.NumPad5, "Network"),
+        Tab(ShortcutId.NavigateTab6, Key.D6, Key.NumPad6, "Storage"),
+        Tab(ShortcutId.NavigateTab7, Key.D7, Key.NumPad7, "Hardware"),
+        Tab(ShortcutId.NavigateTab8, Key.D8, Key.NumPad8, "Utilities"),
+        Tab(ShortcutId.NavigateTab9, Key.D9, Key.NumPad9, "Settings"),
 
         new(ShortcutId.NextTab, [new KeyGesture(Key.Tab, KeyModifiers.Control)],
             "Ctrl+Tab", "Go to the next tab", ShortcutScope.Global),
@@ -88,10 +93,10 @@ public static class ShortcutCatalog {
         // The arrows are safe to steal from a text box only because this scope is live solely while the
         // search dropdown is open — everywhere else they still scroll the page (see ActiveScope).
         new(ShortcutId.SelectNextResult, [new KeyGesture(Key.Down)],
-            "↓ / ↑", "Move through the search results", ShortcutScope.Search),
+            "↓", "Select the next search result", ShortcutScope.Search, Run: ResultArrows),
 
         new(ShortcutId.SelectPreviousResult, [new KeyGesture(Key.Up)],
-            "", "", ShortcutScope.Search, ShowInHelp: false),
+            "↑", "Select the previous search result", ShortcutScope.Search, Run: ResultArrows),
 
         // ----- Processes -----
         // "/" types a character, so it must not fire while the filter box already has focus — otherwise
@@ -170,17 +175,22 @@ public static class ShortcutCatalog {
     /// this same grouping over the user's chosen bindings; this one is the shipped baseline.</summary>
     public static IReadOnlyList<ShortcutGroup> HelpGroups { get; } = GroupForHelp(All);
 
-    /// <summary>Groups any binding table for Help. Takes the table rather than reading <see cref="All"/>
-    /// so <c>ShortcutBindings</c> can group the effective bindings through the same code, instead of
-    /// growing a second copy of this that could drift.</summary>
-    public static IReadOnlyList<ShortcutGroup> GroupForHelp(IReadOnlyList<Shortcut> shortcuts) {
+    /// <summary>Groups any binding table for Help, folding each <see cref="Shortcut.Run"/> into one row.
+    /// Takes the table rather than reading <see cref="All"/> so <c>ShortcutBindings</c> can group the
+    /// effective bindings through the same code, instead of growing a second copy of this that could
+    /// drift.</summary>
+    public static IReadOnlyList<ShortcutGroup> GroupForHelp(IReadOnlyList<Shortcut> shortcuts) =>
+        Group(Condense(shortcuts));
+
+    /// <summary>Groups any binding table by scope with a row per entry, as Settings lists them.</summary>
+    public static IReadOnlyList<ShortcutGroup> Group(IReadOnlyList<Shortcut> shortcuts) {
         var groups = new List<ShortcutGroup>();
 
         // The scopes are declared general-first, which is also the order to read them in.
         foreach (var scope in Enum.GetValues<ShortcutScope>()) {
             var rows = new List<Shortcut>();
             foreach (var shortcut in shortcuts)
-                if (shortcut.Scope == scope && shortcut.ShowInHelp)
+                if (shortcut.Scope == scope)
                     rows.Add(shortcut);
 
             if (rows.Count > 0)
@@ -188,6 +198,20 @@ public static class ShortcutCatalog {
         }
 
         return groups;
+    }
+
+    /// <summary>One row per run, in its first member's place and carrying the run's copy.</summary>
+    private static List<Shortcut> Condense(IReadOnlyList<Shortcut> shortcuts) {
+        var rows = new List<Shortcut>(shortcuts.Count);
+        var listed = new HashSet<ShortcutRun>();
+        foreach (var shortcut in shortcuts) {
+            if (shortcut.Run is not { } run)
+                rows.Add(shortcut);
+            else if (listed.Add(run))
+                rows.Add(shortcut with { Keys = run.Keys, Description = run.Description });
+        }
+
+        return rows;
     }
 
     /// <summary>The heading a scope reads as in Help.</summary>
@@ -200,12 +224,13 @@ public static class ShortcutCatalog {
         _ => "General",
     };
 
-    /// <summary>Builds one of the Ctrl+digit tab jumps. Only the first carries Help copy — one row
-    /// covers the run (see <see cref="Shortcut.ShowInHelp"/>).</summary>
-    private static Shortcut Tab(ShortcutId id, Key digit, Key numpad, string keys = "", string description = "") =>
-        new(id,
+    /// <summary>Builds one of the Ctrl+digit tab jumps.</summary>
+    private static Shortcut Tab(ShortcutId id, Key digit, Key numpad, string page) {
+        var position = id - ShortcutId.NavigateTab1 + 1;
+        return new(id,
             [new KeyGesture(digit, KeyModifiers.Control), new KeyGesture(numpad, KeyModifiers.Control)],
-            keys, description, ShortcutScope.Global, ShowInHelp: keys.Length > 0);
+            $"Ctrl+{position}", $"Jump to tab {position} ({page})", ShortcutScope.Global, Run: TabJumps);
+    }
 
     /// <summary>
     /// Resolves a key press to the action it triggers on the tab named by <paramref name="scope"/>.

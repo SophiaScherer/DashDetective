@@ -2138,12 +2138,17 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   tab reuses the existing action rather than minting a near-duplicate id per tab. The catalog invariant
   is therefore "neither an action **nor** a gesture bound twice **within one scope**", which is what
   `ShortcutCatalogTests` pins.
-- **Every shortcut is rebindable**, from the Keyboard card on the Settings page. A row arms a
+- **Every shortcut is rebindable**, from the Keyboard card on the Settings page, which lists each one on
+  its own row. A row arms a
   `ShortcutCaptureBox`, which swallows the next press and offers it to the view model; the rebind
   **replaces all of a shortcut's default gestures**, so rebinding Refresh leaves neither F5 nor Ctrl+R
   firing it. Rebinds persist as one opaque string (`ShortcutOverrideCodec`, ids and keys **by name** so
   reordering an enum cannot silently rebind a keyboard), and a per-row reset and a card-level
   "Restore default shortcuts" put them back.
+- **Help and search condense a run, Settings never does.** The nine tab jumps and the two result arrows
+  each share a `ShortcutRun`, shown as one row ("Ctrl+1 … Ctrl+9", "↓ / ↑") while every member is on its
+  default. Rebinding any member drops the run from all of them, so each is listed with its true keys;
+  resetting it condenses them again.
 - **The shell must stand down while a capture is armed.** Its listener is a tunnelling handler on the
   window, so it sees the press *before* the capture box does — without this, arming a box and pressing
   Ctrl+1 would navigate away instead of capturing. `SettingsViewModel.IsCapturingShortcut` is what
@@ -2162,7 +2167,8 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
 - **The digit jumps run `Ctrl+1 … Ctrl+9`** (nine tabs). `ShortcutId.NavigateTab1..9` must stay
   contiguous — `MainWindowViewModel.HandleGlobal` maps them to nav positions by subtracting
   `NavigateTab1`, and its range guard names the last one, so a tenth tab means touching the enum, the
-  catalog, that guard, and the Help copy in both `ShortcutCatalog` and `HelpContent`.
+  catalog, that guard, and the Help copy in both `ShortcutCatalog` (the run and each jump's page name) and
+  `HelpContent`.
 - Three features were built alongside it because the requested shortcuts had nothing to bind to: the
   **Processes filter box** (name/PID, with `ProcessFilter` as a testable static), **File Explorer
   back/forward history** (`NavigationHistory` plus back/forward/up buttons by the breadcrumb), and the

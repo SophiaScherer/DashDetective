@@ -613,12 +613,13 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  HandleGlobal maps them to nav positions by subtracting NavigateTab1)
         ShortcutScope.cs        (Global, Search, or the tab that owns the shortcut)
         Shortcut.cs             (one entry: gestures, Help copy, scope, whether it survives a focused
-                                 text box, whether Help lists it, and for a global entry whether it
+                                 text box, the run Help condenses it into, and for a global entry whether it
                                  catches a press the current tab declined)
+        ShortcutRun.cs          (the one Help row several shortcuts share while all are on defaults)
         ShortcutGroup.cs        (one headed block of shortcuts, as Help renders them)
         IShortcutTarget.cs      (a page opts in with Scope + HandleShortcut, so no per-page shell wiring)
         ShortcutCatalog.cs      (the SHIPPED DEFAULTS, one static table, plus the pure table-taking
-                                 TryResolve/Resolve/GroupForHelp. Invariant: neither an action nor a gesture
+                                 TryResolve/Resolve/Group/GroupForHelp. Invariant: neither an action nor a gesture
                                  bound twice WITHIN one scope — one id may serve several scopes, which is
                                  how "/" focuses both the Processes and Toolkit filters. A tab binding
                                  SHADOWS a global one on the same gesture; Resolve offers the global one
@@ -630,14 +631,17 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
         ShortcutBindings.cs     (the bindings ACTUALLY IN FORCE: those defaults with the user's rebinds
                                  applied. Resolution and Help grouping live here because both have to see
                                  what the user chose; the catalog's helpers do the work, so neither
-                                 exists twice. A rebind replaces ALL of a shortcut's default gestures, so
+                                 exists twice. Groups lists every entry (Settings), HelpGroups condenses
+                                 untouched runs (Help and search); one rebind drops the run from all its
+                                 members, so a condensed row never states keys that are no longer true.
+                                 A rebind replaces ALL of a shortcut's default gestures, so
                                  rebinding Refresh leaves neither F5 nor Ctrl+R firing it. A clash is
                                  refused only WITHIN one scope — Alt+Up is legally both Processes sort
                                  and File Explorer up, since only one tab is ever current. KeysFor gives a
                                  binding's live display string, for a tooltip that names its key)
         GestureFormatter.cs     (a KeyGesture as Help spells it. Only REBOUND entries use it — a default
                                  keeps its hand-written copy, which says things a formatter cannot
-                                 ("Ctrl+1 … Ctrl+9" covers nine bindings in one row). Also owns
+                                 ("F5 / Ctrl+R" names both gestures). Also owns
                                  IsModifierKey: a binding of "Ctrl" alone would fire on touch)
         ShortcutOverrideCodec.cs
                                 (the rebinds as one opaque string for AppSettings, the WidgetOrders

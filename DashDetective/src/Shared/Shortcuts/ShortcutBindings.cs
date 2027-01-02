@@ -16,6 +16,7 @@ namespace DashDetective.Shared.Shortcuts;
 public sealed class ShortcutBindings {
     private readonly Dictionary<ShortcutId, KeyGesture> _overrides = [];
     private IReadOnlyList<Shortcut>? _all;
+    private IReadOnlyList<ShortcutGroup>? _groups;
     private IReadOnlyList<ShortcutGroup>? _helpGroups;
 
     /// <summary>Raised after any rebind or reset, so Help, search and the Settings list re-read.</summary>
@@ -24,7 +25,10 @@ public sealed class ShortcutBindings {
     /// <summary>Every shortcut with the user's choices applied, in catalog order.</summary>
     public IReadOnlyList<Shortcut> All => _all ??= BuildAll();
 
-    /// <summary>The listed shortcuts grouped by scope, as Help renders them.</summary>
+    /// <summary>Every shortcut grouped by scope with its own row, as Settings lists them.</summary>
+    public IReadOnlyList<ShortcutGroup> Groups => _groups ??= ShortcutCatalog.Group(All);
+
+    /// <summary>The shortcuts grouped by scope as Help renders them, untouched runs condensed.</summary>
     public IReadOnlyList<ShortcutGroup> HelpGroups => _helpGroups ??= ShortcutCatalog.GroupForHelp(All);
 
     /// <summary>Whether this shortcut is on something other than its shipped binding.</summary>
@@ -113,7 +117,7 @@ public sealed class ShortcutBindings {
     public static string DefaultKeys(ShortcutId id) {
         foreach (var shortcut in ShortcutCatalog.All)
             if (shortcut.Id == id)
-                return shortcut.Keys.Length > 0 ? shortcut.Keys : Describe(shortcut.Gestures);
+                return shortcut.Keys;
 
         return "";
     }
@@ -128,22 +132,28 @@ public sealed class ShortcutBindings {
 
     /// <summary>Rebuilds the effective table. An overridden entry carries the captured gesture alone and
     /// a generated display string; an untouched one is the catalog's own record, hand-written copy and
-    /// all.</summary>
+    /// all. One override drops the run from all its members, so Help stops condensing them under keys
+    /// that are no longer true.</summary>
     private IReadOnlyList<Shortcut> BuildAll() {
-        var all = new List<Shortcut>(ShortcutCatalog.All.Count);
+        var broken = new HashSet<ShortcutRun>();
         foreach (var shortcut in ShortcutCatalog.All)
+            if (shortcut.Run is { } run && _overrides.ContainsKey(shortcut.Id))
+                broken.Add(run);
+
+        var all = new List<Shortcut>(ShortcutCatalog.All.Count);
+        foreach (var shortcut in ShortcutCatalog.All) {
+            var entry = shortcut.Run is { } run && broken.Contains(run) ? shortcut with { Run = null } : shortcut;
             all.Add(_overrides.TryGetValue(shortcut.Id, out var gesture)
-                ? shortcut with { Gestures = [gesture], Keys = GestureFormatter.Describe(gesture) }
-                : shortcut);
+                ? entry with { Gestures = [gesture], Keys = GestureFormatter.Describe(gesture) }
+                : entry);
+        }
 
         return all;
     }
 
-    private static string Describe(IReadOnlyList<KeyGesture> gestures) =>
-        gestures.Count == 0 ? "" : GestureFormatter.Describe(gestures[0]);
-
     private void Invalidate() {
         _all = null;
+        _groups = null;
         _helpGroups = null;
         Changed?.Invoke();
     }

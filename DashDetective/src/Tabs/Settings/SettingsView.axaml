@@ -658,8 +658,8 @@
         </controls:WidgetPanel>
 
         <!-- ===== Keyboard ===== -->
-        <!-- Rendered from the LIVE bindings, grouped exactly as Help groups them, so this list and the
-             Help modal can never describe different keys. A row arms its capture box, the box swallows the
+        <!-- Rendered from the LIVE bindings under Help's scope headings, but never condensed as Help
+             condenses a run: each row arms one shortcut, so it has to describe just that one. A row arms its capture box, the box swallows the
              next press, and the view model accepts or refuses it — a clash inside the same scope is
              refused and explained on the row itself. -->
         <controls:WidgetPanel WidgetId="settings.keyboard" Collapse="{Binding Collapse}"
