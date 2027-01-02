@@ -2007,9 +2007,17 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                                          text, so with no folder open (no crumbs) it keeps
                                                          its height and the toolbar never jumps on first
                                                          open; a fixed Height would not follow text scale.
+                                                         The file list is a ListBox whose container theme is
+                                                         a bare presenter, so Border.fileRow alone paints it;
+                                                         the row sets no local Background, which would
+                                                         outrank the hover/selection styles. Movement keys
+                                                         are tunnelled, and focus is parked on the list
+                                                         across a refill (which destroys the focused row).
                                                          VM implements ISelfScrollingPage +
                                                          IRefreshablePage; owns filter, sort + ShowHidden
-                                                         state and RebuildVisibleEntries; drives live
+                                                         state and RebuildVisibleEntries, which holds
+                                                         SelectedEntry across the Reset because a bound
+                                                         ListBox writes null back; drives live
                                                          auto-refresh + scroll-to-top-on-navigation.
                                                          OnNodeSelected skips the open folder: the tree
                                                          sync after a non-tree move re-enters it, and a
@@ -2045,7 +2053,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                 FileSystemNode.cs       (tree-node item VM; lazy children on expand;
                                                          threads a Func<bool> includeHidden accessor;
                                                          SyncChildrenAsync reconciles a branch in place)
-                                FileEntry.cs            (file-list row item VM; exposes raw Size/Modified)
+                                FileEntry.cs            (file-list row item VM; exposes raw Size/Modified.
+                                                         IsSelected is set from the VM's SelectedEntry)
+                                FileListKeys.cs         (pure: which row a movement key selects)
                                 FileSortKey.cs          (enum: Name / Type / Modified / Size)
                                 SortColumn.cs           (clickable-header VM: Key + SortCommand + IsActive
                                                          + Arrow — same shape as FilterOption)

@@ -464,7 +464,7 @@ seven categories at once and navigates to whatever is picked, revealing it in pl
   × appearing cannot reflow the toolbar or move the box's left edge; it still gives ground to 180 on a
   narrow window so the title and actions keep their room. The dropdown's width binding therefore
   follows something stable. The Processes filter is capped at 360 by the same rule.
-- **The dropdown.** The results `ListBox` is the app's only one, and a `ListBox` template-binds its
+- **The dropdown.** The results list is a `ListBox`, which template-binds its
   scroller's `AllowAutoHide`, so the app-wide pin never reached it: the bar auto-hid to a line and
   expanded back over the rows on hover. It is pinned beside the `TreeView` in `SharedStyles.axaml`,
   and the rows take `ScrollGutter` as the list's `Padding` — which its template applies as the items
@@ -1286,8 +1286,9 @@ the UI thread); friendly type names via `SHGetFileInfo` (`SHGFI_TYPENAME | SHGFI
 icons are **themed vector glyphs** with fixed per-type colours (no `HICON`→bitmap); Open via
 `Process.Start(UseShellExecute)` (also on double-click); Properties via `SHObjectProperties` invoked
 from the view code-behind (needs the window `TopLevel` handle, like Export). **No new dependencies**
-(Owner/ACL field intentionally omitted). Tree/list selection uses a per-item `IsSelected` +
-callback (the NavItem pattern), with the VM enforcing single selection.
+(Owner/ACL field intentionally omitted). Tree selection uses a per-item `IsSelected` +
+callback (the NavItem pattern), with the VM enforcing single selection. The file list's one source of
+truth is `SelectedEntry`, bound two-way to the `ListBox`, and each row's `IsSelected` follows it.
 
 Notable choices / deferred bits: this tab introduces the app's **first hierarchical control**
 (`TreeView`) — an intentional, signed-off architecture addition. Tree roots are **drives**, not a
@@ -1299,6 +1300,25 @@ comp's softer chip; the details **preview** is a solid themed swatch, not the co
 diagonal hatch. `TreeView` selection/hover colours are overridden to `AccentSoft`/`HoverOverlay`,
 and the Fluent default hover is suppressed (it otherwise greys the whole ancestor chain, since a
 `TreeViewItem`'s `:pointerover` is true when the pointer is over any descendant).
+
+**The file list is a `ListBox` for keyboard selection**, painted by the rows' own `Border.fileRow`.
+- The container theme is a bare `ContentPresenter`, not based on Fluent's, so no second fill or inset
+  applies. Each container is named after its entry for UI Automation.
+- `Border.fileRow` takes its resting `Background` from a style. A local value outranks the hover and
+  selection styles, and the rows then never tint.
+- Up, Down, Home, End, Page Up and Page Down are answered by the view (`FileListKeys`), so they work the
+  same whether a row or the list itself has focus. With nothing selected, Down selects the focused row,
+  or the first if none is.
+- **Focus and selection stay on one row**, because Enter opens the selected one. Ctrl and Shift are ignored
+  on those keys (natively Ctrl moves focus alone), and tabbing in goes to the selected row, scrolling to it.
+- Enter is the shell's Activate shortcut, not the list's, so it runs once. A newly opened folder has
+  **nothing selected** and focus on the list itself: auto-selecting the first row would let a held Enter
+  dive through folders and launch a file.
+- A refill destroys the focused row, so `EntriesResetting` parks focus on the list first, then returns it
+  to the selected row if that row is wholly on screen. A list without focus never takes it.
+- `AutoScrollToSelectedItem` is **off**, so a sort or refresh never jumps to an off-screen selection.
+- A `ListBox` writes null back on a `Reset`, so `RebuildVisibleEntries` holds the selection across it.
+- One Tab stop: the `ListBox` is focusable but not a tab stop; its rows are.
 
 **The file list's column drops follow text scale.** `FileExplorerTableLayout` still measures the header grid's
 own width, but multiplies each column minimum by the text scale (`TextScaleWatch`, via the view), so at 150 %
@@ -1339,17 +1359,17 @@ tab-local except the shared refresh seam:
   `FileSystemWatcher` (one directory, non-recursive), coalesces the OS's event bursts with a ~300 ms
   debounce timer, and raises a UI-framework-agnostic `Changed` event; the VM holds one watcher,
   **re-points** it at the open folder in `SetCurrentFolder`, and on `Changed` hops to the UI thread
-  (`Dispatcher.UIThread.Post`) into `ReloadCurrentFolderPreservingState`. That reload **keeps the
-  selection by path** (the `_reselectPath` captured/consumed in `LoadEntriesAsync`, cleared only if the
-  item is gone) and reconciles the matching tree node through the same `SyncChildrenAsync`, so new/removed
+  (`Dispatcher.UIThread.Post`) into `ReloadCurrentFolderPreservingState`. Like every same-folder reload
+  (toolbar Refresh and Show hidden too), it **keeps the selection by path** (`LoadEntriesAsync`, cleared
+  only if the item is gone) and reconciles the matching tree node through the same `SyncChildrenAsync`, so new/removed
   subfolders (and their chevrons) show in the left tree too. It's a same-path reload, so the scroll
   position is kept (see below). The watcher is Windows-guarded and soft-failing (a vanished/denied path
   stays idle); the page is a never-disposed singleton, so the one watcher lives for the app's lifetime.
 - **Scroll-to-top on navigation.** Navigating to a *different* folder resets the file list to the top;
   sort/filter/Refresh and auto-refresh of the *same* folder do not. The VM raises a `ScrollToTopRequested`
   event from `SetCurrentFolder` **only when the target path differs** from the current one; the view
-  (which owns the named `FileListScroll` `ScrollViewer`) subscribes in `OnDataContextChanged` and calls
-  `ScrollToHome()`.
+  (which owns the `FileList` `ListBox`) subscribes in `OnDataContextChanged` and zeroes the offset of
+  the list's template scroller.
 - **Empty and error states.** Six situations used to render as the same blank pane, three of them as
   the literal words "This folder is empty": a protected folder, one that has vanished, a filter that
   hid everything, a folder holding only hidden entries, a genuinely empty folder, and the launch state
@@ -1402,11 +1422,10 @@ app for **5.2 s**, and every sort click and filter chip paid it again. Two cause
 two contributors found beside them, all fixed; the page now reports **zero** unresponsive samples through
 a `System32` load, sort, filter or full-list scroll (measured with a `WM_NULL` `SendMessageTimeout`
 round-trip, which fails only while the UI thread stops pumping).
-- **The rows list virtualizes.** The rows `ItemsControl` carries a `VirtualizingStackPanel` items panel;
+- **The rows list virtualizes.** The rows `ListBox` carries a `VirtualizingStackPanel` items panel;
   without it every row realized a `Border`, a nested `Grid` (whose `GridColumns.Definitions` binding runs
-  `ColumnDefinitions.Parse`), a `Path` and four `TextBlock`s up front. The named `FileListScroll`
-  `ScrollViewer` **stays** — an `ItemsControl` has no scroll of its own, and the panel takes its viewport
-  from `EffectiveViewportChanged`, which any ancestor scroller supplies.
+  `ColumnDefinitions.Parse`), a `Path` and four `TextBlock`s up front. The `ListBox`'s template scroller
+  supplies the viewport.
 - **`BulkObservableCollection<T>`** (tab-local) adds one `Reset(items)` that refills `Items` and raises a
   single `Reset` notification; a `Clear()` plus a per-item `Add()` was ~10,000 notifications on the UI
   thread for that folder. It backs **both** `VisibleEntries` and `FileSystemNode.Children`. Chosen over

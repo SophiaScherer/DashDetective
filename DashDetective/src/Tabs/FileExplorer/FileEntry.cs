@@ -7,14 +7,11 @@ namespace DashDetective.Tabs.FileExplorer;
 
 /// <summary>
 /// A single row in the centre file list. Built from a <see cref="FileItem"/> (whose display
-/// strings are computed off the UI thread) plus the themed glyph/colour. Selection is reported
-/// through an <c>onSelected</c> callback when <see cref="IsSelected"/> flips true — the same
-/// pattern as <see cref="FileSystemNode"/> and NavItem.
+/// strings are computed off the UI thread) plus the themed glyph/colour. The view model sets
+/// <see cref="IsSelected"/> from its selected entry.
 /// </summary>
 public partial class FileEntry : ObservableObject {
-    private readonly Action<FileEntry>? _onSelected;
-
-    public FileEntry(FileItem item, Action<FileEntry>? onSelected = null) {
+    public FileEntry(FileItem item) {
         Name = item.Name;
         FullPath = item.FullPath;
         IsDirectory = item.IsDirectory;
@@ -27,7 +24,6 @@ public partial class FileEntry : ObservableObject {
         Size = item.Size;
         Modified = item.Modified;
         (Glyph, IconBrush) = FileTypeCatalog.ForEntry(item.IsDirectory, item.Extension);
-        _onSelected = onSelected;
     }
 
     public string Name { get; }
@@ -48,9 +44,4 @@ public partial class FileEntry : ObservableObject {
     public IBrush IconBrush { get; }
 
     [ObservableProperty] private bool _isSelected;
-
-    partial void OnIsSelectedChanged(bool value) {
-        if (value)
-            _onSelected?.Invoke(this);
-    }
 }

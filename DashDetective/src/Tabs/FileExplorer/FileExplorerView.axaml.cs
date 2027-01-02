@@ -24,6 +24,10 @@ public partial class FileExplorerView : UserControl {
         OptionsPopup.Opened += OnOptionsPopupOpened;
         OptionsPopup.Closed += OnOptionsPopupClosed;
 
+        // Tunnelled so every movement key is answered here, whether a row or the list itself has focus.
+        FileList.AddHandler(KeyDownEvent, OnFileListKeyDown, RoutingStrategies.Tunnel);
+        FileList.GotFocus += OnFileListGotFocus;
+
         TextScaleWatch.Watch(this, scale => {
             _textScale = scale;
             _boundViewModel?.SetTextScale(scale);
@@ -89,6 +93,7 @@ public partial class FileExplorerView : UserControl {
         if (_boundViewModel is not null) {
             _boundViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
             _boundViewModel.PathEditRequested -= OnPathEditRequested;
+            _boundViewModel.EntriesResetting -= OnEntriesResetting;
         }
 
         _boundViewModel = DataContext as FileExplorerViewModel;
@@ -96,11 +101,82 @@ public partial class FileExplorerView : UserControl {
         if (_boundViewModel is not null) {
             _boundViewModel.ScrollToTopRequested += OnScrollToTopRequested;
             _boundViewModel.PathEditRequested += OnPathEditRequested;
+            _boundViewModel.EntriesResetting += OnEntriesResetting;
             _boundViewModel.SetTextScale(_textScale);
         }
     }
 
-    private void OnScrollToTopRequested() => FileListScroll.ScrollToHome();
+    private void OnScrollToTopRequested() {
+        if (FileList.Scroll is { } scroll)
+            scroll.Offset = default;
+    }
+
+    // The refill destroys a focused row and focus with it, so park focus on the list, which survives,
+    // then hand it to the selected row. A list that did not have focus is left alone.
+    private void OnEntriesResetting() {
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Control focused
+            || !(ReferenceEquals(focused, FileList) || FileList.IsVisualAncestorOf(focused)))
+            return;
+
+        var method = focused.Classes.Contains(":focus-visible")
+            ? NavigationMethod.Directional
+            : NavigationMethod.Unspecified;
+        FileList.Focus(method);
+        Dispatcher.UIThread.Post(() => FocusSelectedRow(method), DispatcherPriority.Loaded);
+    }
+
+    // Only a row already wholly on screen: focusing any other would scroll to it.
+    private void FocusSelectedRow(NavigationMethod method) {
+        if (!FileList.IsFocused || FileList.SelectedIndex < 0)
+            return;
+
+        FileList.UpdateLayout();
+        if (FileList.Scroll is Visual scroll
+            && FileList.ContainerFromIndex(FileList.SelectedIndex) is { } row
+            && row.TranslatePoint(default, scroll) is { } top
+            && top.Y >= 0 && top.Y + row.Bounds.Height <= scroll.Bounds.Height)
+            row.Focus(method);
+    }
+
+    private void OnFileListKeyDown(object? sender, KeyEventArgs e) {
+        // Alt+arrows are the shell's. Ctrl and Shift act as the plain key: natively Ctrl moves focus without
+        // the selection, and Enter would then open a row other than the focused one.
+        if (e.Handled || (e.KeyModifiers & ~(KeyModifiers.Control | KeyModifiers.Shift)) != KeyModifiers.None)
+            return;
+
+        var current = FileList.SelectedIndex;
+        var start = Math.Max(FocusedRowIndex(), 0);
+        var row = FileList.ContainerFromIndex(current < 0 ? start : current)
+                  ?? FileList.GetRealizedContainers().FirstOrDefault();
+        var page = row is { Bounds.Height: > 0 } && FileList.Scroll is { } scroll
+            ? (int)(scroll.Viewport.Height / row.Bounds.Height)
+            : 1;
+
+        if (FileListKeys.Target(e.Key, current, FileList.ItemCount, page, start) is not { } target)
+            return;
+
+        FileList.SelectedIndex = target;
+        ShowAndFocus(target, NavigationMethod.Directional);
+        e.Handled = true;
+    }
+
+    // Tab lands on the first row on screen, but Enter opens the selected one, so go to that instead.
+    private void OnFileListGotFocus(object? sender, FocusChangedEventArgs e) {
+        var selected = FileList.SelectedIndex;
+        if (e.NavigationMethod == NavigationMethod.Tab && selected >= 0 && FocusedRowIndex() != selected)
+            ShowAndFocus(selected, NavigationMethod.Tab);
+    }
+
+    private void ShowAndFocus(int index, NavigationMethod method) {
+        FileList.ScrollIntoView(index);
+        FileList.UpdateLayout();
+        FileList.ContainerFromIndex(index)?.Focus(method);
+    }
+
+    private int FocusedRowIndex() =>
+        TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is ListBoxItem row
+            ? FileList.IndexFromContainer(row)
+            : -1;
 
     // Selecting the whole path means typing replaces it, while Home/End still edit in place — the
     // behaviour of every address bar.
@@ -160,14 +236,8 @@ public partial class FileExplorerView : UserControl {
         vm.ShowProperties(handle, entry.FullPath);
     }
 
-    // Single tap selects the row (drives the details pane); double tap activates it (a folder
-    // navigates into itself, a file opens in Phase 5). Row events are handled here rather than in
-    // the view model because double-tap has no XAML command binding.
-    private void OnEntryTapped(object? sender, TappedEventArgs e) {
-        if (sender is Control { DataContext: FileEntry entry } && DataContext is FileExplorerViewModel vm)
-            vm.SelectEntry(entry);
-    }
-
+    // Double tap activates a row (a folder navigates into itself, a file opens). Handled here rather
+    // than in the view model because double-tap has no XAML command binding.
     private void OnEntryDoubleTapped(object? sender, TappedEventArgs e) {
         if (sender is Control { DataContext: FileEntry entry } && DataContext is FileExplorerViewModel vm)
             vm.ActivateEntry(entry);
