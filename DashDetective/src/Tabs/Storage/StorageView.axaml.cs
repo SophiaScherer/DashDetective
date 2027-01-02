@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -14,8 +13,11 @@ public partial class StorageView : UserControl {
 
     public StorageView() {
         InitializeComponent();
-        // The Partitions floor scales with the text, and the Caption rung is what the type scale rewrites.
-        this.GetResourceObservable("TextSizeCaption").Subscribe(new CaptionSizeObserver(this));
+        // The Partitions widths scale with the text.
+        TextScaleWatch.Watch(this, scale => {
+            _textScale = scale;
+            _boundViewModel?.SetTextScale(scale);
+        });
     }
 
     protected override void OnDataContextChanged(EventArgs e) {
@@ -56,22 +58,4 @@ public partial class StorageView : UserControl {
         this.GetVisualDescendants()
             .OfType<Border>()
             .FirstOrDefault(border => border.Tag is int tag && tag == diskNumber);
-
-    private sealed class CaptionSizeObserver : IObserver<object?> {
-        private readonly StorageView _view;
-
-        public CaptionSizeObserver(StorageView view) => _view = view;
-
-        public void OnNext(object? value) {
-            if (value is not double size)
-                return;
-
-            _view._textScale = PartitionsTableLayout.ScaleOf(size);
-            _view._boundViewModel?.SetTextScale(_view._textScale);
-        }
-
-        public void OnError(Exception error) { }
-
-        public void OnCompleted() { }
-    }
 }

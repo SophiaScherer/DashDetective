@@ -2234,9 +2234,15 @@ Ctrl+digit tab jumps run **Ctrl+1 … Ctrl+9**.
   at 200 % a third of the card cut a rate to its first digits. A reading that does not fit moves to the next
   line instead, so none is overlapped or cut.
   The **Partitions table follows text scale**: every cell and header trims with an ellipsis (cells carry
-  their full text as a tooltip) over an 8px column gap, and the panel's `MinWidth` is `PartitionsTableLayout`'s
-  440px times the text scale, pushed by the view from the `TextSizeCaption` resource. The Network idiom, but
-  the floor grows rather than columns dropping, since every column here is a fact about the volume.
+  their full text as a tooltip) over an 8px column gap, and two widths from `PartitionsTableLayout` follow
+  the text scale, which the view reports through `TextScaleWatch`. The panel keeps a `MinWidth` of 440 and
+  takes 440px times the scale as its `WidgetBoard.PackWidth`, which keeps Disk Activity on its own row at
+  large text but **yields to a narrower page**: the page does not scroll sideways, so a scaled `MinWidth`
+  cut Capacity and Free off with no way to reach them. The table's floor is 406px (440 less the panel's
+  padding and border) times the scale, in a horizontal scroller (the Processes idiom), so a panel narrower
+  than that scrolls the table inside itself. Columns never drop, since every column here is a fact about the
+  volume. The view does not report the page width back: lowering a panel's `MinWidth` after a layout pass
+  did not make the board pack again, so a narrowed window kept the old width.
 
 ## Hardware
 

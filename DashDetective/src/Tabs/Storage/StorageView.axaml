@@ -173,61 +173,71 @@
             <!-- ===== Partitions table. BreakBefore starts a row here, which is what keeps the drives a
                  band of their own on arrival; past that the board packs the page as it fits. -->
             <DataTemplate DataType="vm:PartitionsSection">
-    <controls:WidgetPanel layout:WidgetBoard.Weight="1.6" MinWidth="{Binding Page.PartitionsMinWidth}"
+    <controls:WidgetPanel layout:WidgetBoard.Weight="1.6" MinWidth="440"
+                                      layout:WidgetBoard.PackWidth="{Binding Page.PartitionsPackWidth}"
                                       layout:WidgetBoard.MaxSlotWidth="900"
                                       layout:WidgetBoard.BreakBefore="True"
                                       WidgetId="storage.partitions" Title="Partitions">
-                    <!-- Gutter 0: this table grows with the page rather than scrolling, so there is no
-                         scrollbar to inset for. -->
-                    <controls:WidgetTable Gutter="0">
-                        <controls:WidgetTable.Header>
-                            <!-- Vol · Label · File System · Type · Capacity · Free. The rows below share this
-                                 exact column template so the columns stay aligned. -->
-                            <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}"
-                                  ColumnSpacing="8" Margin="0,0,0,6">
-                                <TextBlock Grid.Column="0" Classes="colHead" Text="VOL" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="1" Classes="colHead" Text="LABEL" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="2" Classes="colHead" Text="FILE SYSTEM" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="3" Classes="colHead" Text="TYPE" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="4" Classes="colHead" Text="CAPACITY" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="5" Classes="colHead" Text="FREE" TextAlignment="Right"
-                                           TextTrimming="CharacterEllipsis"/>
-                            </Grid>
-                        </controls:WidgetTable.Header>
-                        <ItemsControl ItemsSource="{Binding Page.Partitions}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:PartitionRow">
-                                    <Border BorderBrush="{DynamicResource RowLine}" BorderThickness="0,0,0,1"
-                                            Padding="0,9">
-                                        <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}"
-                                              ColumnSpacing="8">
-                                            <TextBlock Grid.Column="0" Text="{Binding Vol}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding Vol}" FontSize="{DynamicResource TextSizeBody}"
-                                                       FontWeight="SemiBold" Foreground="{DynamicResource AccentText}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="{DynamicResource TextSizeBody}"
-                                                       Foreground="{DynamicResource TextPrimary}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding Label}"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding FileSystem}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding FileSystem}" FontSize="{DynamicResource TextSizeBody}"
-                                                       Foreground="{DynamicResource TextMuted}"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding Type}" FontSize="{DynamicResource TextSizeBody}"
-                                                       Foreground="{DynamicResource TextMuted}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding Type}"/>
-                                            <TextBlock Grid.Column="4" Text="{Binding Capacity}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding Capacity}" FontSize="{DynamicResource TextSizeBody}"
-                                                       Foreground="{DynamicResource TextSecondary}"/>
-                                            <TextBlock Grid.Column="5" Text="{Binding Free}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding Free}" FontSize="{DynamicResource TextSizeBody}"
-                                                       TextAlignment="Right"
-                                                       Foreground="{DynamicResource TextSecondary}"/>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </controls:WidgetTable>
+                    <!-- PackWidth keeps Disk Activity on its own row at large text but yields to a narrower page,
+                         so the panel never leaves it and the table scrolls sideways instead. Its Width is
+                         pinned to the viewport, because a horizontal scroller measures with infinite width
+                         and the cells would never trim. Vertical is Disabled, so the wheel still scrolls
+                         the page. -->
+                    <ScrollViewer x:Name="PartitionsScroll" HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <!-- Gutter 0: this table grows with the page, so there is no vertical bar to
+                             inset for. -->
+                        <controls:WidgetTable Gutter="0" MinWidth="{Binding Page.PartitionsTableMinWidth}"
+                                              Width="{Binding #PartitionsScroll.Viewport.Width}">
+                            <controls:WidgetTable.Header>
+                                <!-- Vol · Label · File System · Type · Capacity · Free. The rows below share this
+                                     exact column template so the columns stay aligned. -->
+                                <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}"
+                                      ColumnSpacing="8" Margin="0,0,0,6">
+                                    <TextBlock Grid.Column="0" Classes="colHead" Text="VOL" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1" Classes="colHead" Text="LABEL" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="2" Classes="colHead" Text="FILE SYSTEM" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="3" Classes="colHead" Text="TYPE" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="4" Classes="colHead" Text="CAPACITY" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="5" Classes="colHead" Text="FREE" TextAlignment="Right"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </controls:WidgetTable.Header>
+                            <ItemsControl ItemsSource="{Binding Page.Partitions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PartitionRow">
+                                        <Border BorderBrush="{DynamicResource RowLine}" BorderThickness="0,0,0,1"
+                                                Padding="0,9">
+                                            <Grid layout:GridColumns.Definitions="{StaticResource PartitionColumns}"
+                                                  ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" Text="{Binding Vol}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Vol}" FontSize="{DynamicResource TextSizeBody}"
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource AccentText}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="{DynamicResource TextSizeBody}"
+                                                           Foreground="{DynamicResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Label}"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding FileSystem}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding FileSystem}" FontSize="{DynamicResource TextSizeBody}"
+                                                           Foreground="{DynamicResource TextMuted}"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Type}" FontSize="{DynamicResource TextSizeBody}"
+                                                           Foreground="{DynamicResource TextMuted}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Type}"/>
+                                                <TextBlock Grid.Column="4" Text="{Binding Capacity}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Capacity}" FontSize="{DynamicResource TextSizeBody}"
+                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBlock Grid.Column="5" Text="{Binding Free}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding Free}" FontSize="{DynamicResource TextSizeBody}"
+                                                           TextAlignment="Right"
+                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </controls:WidgetTable>
+                    </ScrollViewer>
                 </controls:WidgetPanel>
             </DataTemplate>
 
