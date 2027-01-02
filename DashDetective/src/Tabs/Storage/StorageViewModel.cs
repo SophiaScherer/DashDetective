@@ -197,12 +197,18 @@ public partial class StorageViewModel : ViewModelBase, IRefreshablePage, ILiveSa
     /// <summary>The drive card whose disk the Disk Activity panel is showing, or null before the load.</summary>
     [ObservableProperty] private DriveCard? _selectedDrive;
 
-    /// <summary>The Partitions panel's minimum width, which follows the text scale so its columns keep room
+    /// <summary>The room the Partitions panel wants before sharing a row, which follows the text scale.</summary>
+    [ObservableProperty] private double _partitionsPackWidth = PartitionsTableLayout.BasePanelWidth;
+
+    /// <summary>The Partitions table's minimum width, which follows the text scale so its columns keep room
     /// for scaled text.</summary>
-    [ObservableProperty] private double _partitionsMinWidth = PartitionsTableLayout.BaseMinWidth;
+    [ObservableProperty] private double _partitionsTableMinWidth = PartitionsTableLayout.BaseTableMinWidth;
 
     /// <summary>Reports the text scale (from the view: a resource has no converter-free path to here).</summary>
-    public void SetTextScale(double textScale) => PartitionsMinWidth = PartitionsTableLayout.MinWidth(textScale);
+    public void SetTextScale(double textScale) {
+        PartitionsPackWidth = PartitionsTableLayout.PanelPackWidth(textScale);
+        PartitionsTableMinWidth = PartitionsTableLayout.TableMinWidth(textScale);
+    }
 
     // ----- Reveal (a Performance disk row jumping here) -----
 

@@ -1,23 +1,30 @@
 namespace DashDetective.Tabs.Storage;
 
 /// <summary>
-/// The Partitions table's width floor. It is authored for text at 100 %, so it is multiplied by the text
-/// scale: a fixed 440px that held six columns at 100 % ran them into each other at 150 %.
+/// The Partitions panel's and table's widths. Both are authored for text at 100 %, where a fixed width ran
+/// the columns together at 150 %, so both follow the text scale.
 /// </summary>
 internal static class PartitionsTableLayout {
-    /// <summary>The panel's minimum width at 100 % text.</summary>
-    internal const double BaseMinWidth = 440;
+    /// <summary>The room the panel wants before sharing a row, at 100 % text.</summary>
+    internal const double BasePanelWidth = 440;
 
-    /// <summary>The font size, in px at 100 % text, that <see cref="ScaleOf"/> measures against: the
-    /// header's Caption rung.</summary>
-    internal const double ReferenceFontSize = 12;
+    /// <summary>Mirrors Dimensions.axaml's <c>PanelPadding</c>.</summary>
+    internal const double PanelPadding = 16;
 
-    /// <summary>The text scale a header at <paramref name="headerFontSize"/> implies, 1 at 100 %. An
-    /// unusable size reads as 1.</summary>
-    internal static double ScaleOf(double headerFontSize) =>
-        double.IsFinite(headerFontSize) && headerFontSize > 0 ? headerFontSize / ReferenceFontSize : 1;
+    // Padding and the 1px border, both sides: what separates the table's width from the panel's.
+    private const double PanelChrome = 2 * PanelPadding + 2 * 1;
 
-    /// <summary>The panel's minimum width at <paramref name="textScale"/>.</summary>
-    internal static double MinWidth(double textScale) =>
-        BaseMinWidth * (double.IsFinite(textScale) && textScale > 0 ? textScale : 1);
+    /// <summary>The table's minimum width at 100 % text.</summary>
+    internal const double BaseTableMinWidth = BasePanelWidth - PanelChrome;
+
+    /// <summary>The panel's <c>WidgetBoard.PackWidth</c>: scaled, which keeps Disk Activity off its row.
+    /// The board caps it at the page.</summary>
+    internal static double PanelPackWidth(double textScale) => BasePanelWidth * Usable(textScale);
+
+    /// <summary>The table's floor, below which it scrolls sideways inside its panel.</summary>
+    internal static double TableMinWidth(double textScale) => BaseTableMinWidth * Usable(textScale);
+
+    // An unusable scale reads as 100 %.
+    private static double Usable(double textScale) =>
+        double.IsFinite(textScale) && textScale > 0 ? textScale : 1;
 }

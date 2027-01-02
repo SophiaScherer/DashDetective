@@ -83,6 +83,11 @@ public static class WidgetBoardLayout {
             rowEnds.RemoveAt(rowEnds.Count - 2);
     }
 
+    /// <summary>A slot's minimum: the child's own, raised to the room it wants before sharing a row as far
+    /// as the page has it. A pack width of 0 asks for nothing.</summary>
+    public static double SlotMinWidth(double minWidth, double packWidth, double availableWidth) =>
+        packWidth > 0 ? Math.Max(minWidth, Math.Min(packWidth, availableWidth)) : minWidth;
+
     /// <summary>Whether this row has more width than its widgets can readably use, so another one
     /// should be pulled in rather than letting these grow past their caps. An unconstrained width is
     /// always surplus; a row holding anything uncapped never is.</summary>

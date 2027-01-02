@@ -143,13 +143,12 @@ public class StorageViewModelTests {
     }
 
     [Fact]
-    public async Task SetTextScale_LargerText_WidensThePartitionsFloor() {
+    public async Task SetTextScale_LargerText_WidensBothPartitionsWidths() {
         var viewModel = await LoadedAsync();
-        var atDefault = viewModel.PartitionsMinWidth;
 
         viewModel.SetTextScale(1.5);
 
-        Assert.Equal(PartitionsTableLayout.BaseMinWidth, atDefault);
-        Assert.Equal(PartitionsTableLayout.BaseMinWidth * 1.5, viewModel.PartitionsMinWidth);
+        Assert.Equal(PartitionsTableLayout.BasePanelWidth * 1.5, viewModel.PartitionsPackWidth);
+        Assert.Equal(PartitionsTableLayout.BaseTableMinWidth * 1.5, viewModel.PartitionsTableMinWidth);
     }
 }

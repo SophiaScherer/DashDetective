@@ -30,6 +30,21 @@ public class WidgetBoardLayoutTests {
         return sizes;
     }
 
+    // ===== Pack width =====
+
+    [Theory]
+    [InlineData(440, 0, 900, 440)]
+    [InlineData(440, 660, 900, 660)]
+    [InlineData(440, 660, 500, 500)]
+    [InlineData(440, 352, 900, 440)]
+    [InlineData(440, 660, 400, 440)]
+    [InlineData(440, 660, double.PositiveInfinity, 660)]
+    [InlineData(440, double.NaN, 900, 440)]
+    public void SlotMinWidth_PackWidth_RaisesTheMinimumOnlyAsFarAsThePage(
+        double minWidth, double packWidth, double availableWidth, double expected) {
+        Assert.Equal(expected, WidgetBoardLayout.SlotMinWidth(minWidth, packWidth, availableWidth));
+    }
+
     // ===== Packing =====
 
     [Fact]

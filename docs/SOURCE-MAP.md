@@ -334,7 +334,10 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
 ```
       /Layout
         WidgetBoard.cs          (a page's widgets as one flow: packs rows to fit, caps each widget's width
-                                 so surplus buys a column, and drags by the header to reorder. A
+                                 so surplus buys a column, and drags by the header to reorder.
+                                 PackWidth is a minimum that yields to a narrower page; its handler
+                                 invalidates the board itself, since AffectsParentMeasure would stop
+                                 at an item's presenter. A
                                  ReorderablePanel, so all it owns is the packing and the grip rule.
                                  Children may be generated: it reads a child's slot properties and its
                                  grip THROUGH the presenter an ItemsControl wraps around the item, since
@@ -2419,8 +2422,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  feed; per-disk Read/Write from IPhysicalDiskThroughputSampler; NVMe Temp
                                  from DiskTemperatureProvider (IOCTL health log). IRefreshablePage/
                                  ILiveSamplingPage/IActivatablePage/IDisposable.)
-      PartitionsTableLayout.cs  the Partitions panel's MinWidth (440 at 100 % text) times the text scale;
-                                the view derives the scale from the TextSizeCaption resource
+      PartitionsTableLayout.cs  the Partitions widths, times the text scale: the panel's PackWidth
+                                (440) and the table's floor (406), below which it scrolls sideways
 ```
 
 ## `src/Tabs/Processes`
