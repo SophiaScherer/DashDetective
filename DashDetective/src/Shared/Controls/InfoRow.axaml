@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:layout="using:DashDetective.Shared.Layout"
              x:Class="DashDetective.Shared.Controls.InfoRow"
              x:Name="Root" x:CompileBindings="False">
     <!-- A key/value line with a bottom hairline. Used in System Information and future spec lists.
@@ -7,9 +8,10 @@
          SharedStyles beside the base row rather than re-declared per tab. -->
     <Border Classes="infoRow" Classes.mono="{Binding #Root.Mono}" Classes.flush="{Binding #Root.Flush}">
         <!-- The gap keeps a long key off a value that wraps: "Motherboard" ran straight into its value. -->
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource KeyValueGap}">
-            <TextBlock Classes="infoKey" Text="{Binding #Root.Key}"/>
-            <TextBlock Grid.Column="1" Classes="infoVal" Text="{Binding #Root.Value}"/>
-        </Grid>
+        <!-- Not a Grid: an Auto column would let a long key push its value out of the card. -->
+        <layout:KeyValuePanel Spacing="{StaticResource KeyValueGap}">
+            <TextBlock Classes="infoKey" Text="{Binding #Root.Key}" TextWrapping="Wrap"/>
+            <TextBlock Classes="infoVal" Text="{Binding #Root.Value}"/>
+        </layout:KeyValuePanel>
     </Border>
 </UserControl>

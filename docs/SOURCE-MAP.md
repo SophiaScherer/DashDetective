@@ -392,6 +392,10 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  counted in pixels exactly as the framework's clamp counts it; the length is
                                  kept 1e-4 px short so the framework's round-up cannot add a pixel by a
                                  floating-point error. The tests mirror Avalonia's arrange rounding)
+        KeyValuePanel.cs        (InfoRow's two texts. A key wraps once it passes the width the value
+                                 leaves, and the value is guaranteed up to 40 % of the row (KeyCap);
+                                 at half, one-word keys split mid-word at 200 % text. A Grid's Auto
+                                 column cannot say this: it pushed the value out of the card)
         IReorderablePanel.cs    (what ReorderDrag needs of a panel: its items, their arranged boxes and
                                  row ends (SlotRects / SlotRowEnds — raw geometry, not a SlotAt, so the
                                  drag can snapshot it), what a handle is, and the previewed order.
@@ -584,6 +588,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                         lines (flush-right) instead of clipping — see SharedStyles infoVal.
                                         KeyValueGap separates key and value, as in ExpandablePathRow;
                                         without it a long key touched a value that wrapped.
+                                        Its two texts sit in a KeyValuePanel (Shared/Layout), so a
+                                        long key wraps instead of pushing its value out of the card.
                                         Its Mono and Flush variants back the Network tab's IP config)
 ```
 
