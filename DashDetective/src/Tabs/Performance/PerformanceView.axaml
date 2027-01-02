@@ -52,7 +52,7 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220" MinWidth="180" MaxWidth="360"/>  <!-- resource selector -->
             <ColumnDefinition Width="Auto"/>                               <!-- splitter -->
-            <ColumnDefinition Width="*"   MinWidth="360"/>                 <!-- detail pane -->
+            <ColumnDefinition Width="*"   MinWidth="220"/>                 <!-- detail pane -->
         </Grid.ColumnDefinitions>
 
         <!-- ===== Resource selector (left) ===== -->
@@ -144,22 +144,24 @@
                          toggle below is gated on SupportsDetail. The alert bell sits against the name too,
                          since it is about this resource; it takes no room on one nothing watches. -->
                     <controls:WidgetPanel.HeaderLead>
-                        <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Spacing="4">
-                            <controls:AlertBell Switch="{Binding SelectedResource.Alert}"/>
-                            <Button Classes="link"
+                        <!-- DockPanels, not horizontal StackPanels, which measure unbounded: the link's
+                             label could never trim. -->
+                        <DockPanel Margin="8,0,0,0" HorizontalSpacing="4">
+                            <controls:AlertBell DockPanel.Dock="Left" Switch="{Binding SelectedResource.Alert}"/>
+                            <Button Classes="link" HorizontalAlignment="Left"
                                     IsVisible="{Binding SelectedResource.HasLink}"
                                     Command="{Binding SelectedResource.Link.Command}"
                                     ToolTip.Tip="Open this device on the tab that owns it">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="{Binding SelectedResource.Link.Label}"
-                                               VerticalAlignment="Center"/>
-                                    <Path Classes="linkArrow" Width="11" Height="11" Stretch="Uniform"
+                                <DockPanel HorizontalSpacing="4">
+                                    <Path DockPanel.Dock="Right" Classes="linkArrow" Width="11" Height="11" Stretch="Uniform"
                                           StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
                                           VerticalAlignment="Center"
                                           Data="M2,9 L9,2 M4,2 L9,2 L9,7"/>
-                                </StackPanel>
+                                    <TextBlock Text="{Binding SelectedResource.Link.Label}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
                             </Button>
-                        </StackPanel>
+                        </DockPanel>
                     </controls:WidgetPanel.HeaderLead>
                     <controls:WidgetPanel.HeaderContent>
                         <TextBlock Classes="cardSub" Text="{Binding SelectedResource.Spec}"
@@ -169,15 +171,16 @@
                     <StackPanel Spacing="8">
                         <!-- Caption + the per-resource Overall/Detailed toggle (shown only when the resource
                              supports it: CPU logical processors / GPU engines). -->
-                        <Grid ColumnDefinitions="*,Auto">
-                            <!-- Trims: the star column shrinks under the toggle beside it, and an untrimmed
-                                 TextBlock overflows its column rather than clipping to it. -->
-                            <TextBlock Grid.Column="0" Classes="cardSub" VerticalAlignment="Center"
+                        <!-- The toggle drops under the caption when the two do not fit, and its segments stack
+                             when even they cannot sit side by side, so neither is squeezed away or cut. -->
+                        <WrapPanel ItemsAlignment="Justify" ItemSpacing="8" LineSpacing="6">
+                            <TextBlock Classes="cardSub" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis"
-                                       Text="{Binding SelectedResource.ChartCaption}"/>
-                            <Border Grid.Column="1" Classes="segments"
+                                       Text="{Binding SelectedResource.ChartCaption}"
+                                       ToolTip.Tip="{Binding SelectedResource.ChartCaption}"/>
+                            <Border Classes="segments"
                                     IsVisible="{Binding SelectedResource.SupportsDetail}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                <WrapPanel ItemSpacing="6" LineSpacing="6">
                                     <Button Classes="bare" Command="{Binding SelectOverallViewCommand}">
                                         <Border Classes="seg" Classes.selected="{Binding !SelectedResource.IsDetailed}">
                                             <TextBlock Text="Overall"/>
@@ -188,9 +191,9 @@
                                             <TextBlock Text="{Binding SelectedResource.DetailLabel}"/>
                                         </Border>
                                     </Button>
-                                </StackPanel>
+                                </WrapPanel>
                             </Border>
-                        </Grid>
+                        </WrapPanel>
 
                         <!-- Why the chart below is empty, for a resource that reports no figure (a GPU whose
                              driver publishes none). Takes no space when there is nothing to say. -->
@@ -289,15 +292,20 @@
                      its graphs. Capped in width so a key and its value stay readable as one line on a wide pane;
                      InfoRow wraps a long value flush-right. Absent rows are never built, so this is hidden
                      when there is nothing to list. -->
-                <Border Classes="card" HorizontalAlignment="Left" MinWidth="320" MaxWidth="560"
+                <Border Classes="card" HorizontalAlignment="Left" MaxWidth="560"
                         IsVisible="{Binding SelectedResource.HasDetails}">
-                    <ItemsControl ItemsSource="{Binding SelectedResource.Details}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DetailRow">
-                                <controls:InfoRow Key="{Binding Key}" Value="{Binding Value}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <StackPanel>
+                        <!-- Makes the card 320 wide (less its padding and border) where the pane has room. Not a
+                             MinWidth on the card, which holds in a narrower pane and cuts the values off. -->
+                        <Panel Width="292"/>
+                        <ItemsControl ItemsSource="{Binding SelectedResource.Details}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DetailRow">
+                                    <controls:InfoRow Key="{Binding Key}" Value="{Binding Value}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </Border>
             </StackPanel>
         </ScrollViewer>

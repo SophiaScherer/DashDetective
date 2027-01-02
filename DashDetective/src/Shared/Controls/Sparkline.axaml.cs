@@ -380,7 +380,7 @@ public partial class Sparkline : UserControl {
         if (ShowGrid)
             DrawGrid(context, plot);
         DrawValueLabels(context, plot, values);
-        DrawTimeLabels(context, plot, times);
+        DrawTimeLabels(context, plot, times, ChartAxis.TitleGutter(TextHeight(yTitle)));
         DrawTitles(context, plot, yTitle, xTitle, footer);
 
         DrawSeries(context, plot);
@@ -485,12 +485,21 @@ public partial class Sparkline : UserControl {
     }
 
     /// <summary>Draws the time labels beneath the plot, dropping to a sparser set when they would not all
-    /// fit. The outer two are pulled inside the plot's edges rather than centred on them, so neither is
-    /// clipped.</summary>
+    /// fit, down to the oldest alone when the two ends would overlap. The outer two are pulled inside the
+    /// plot's edges rather than centred on them, so neither is clipped.</summary>
     private static void DrawTimeLabels(DrawingContext context, Rect plot,
-        List<(FormattedText Label, double Position)> labels) {
+        List<(FormattedText Label, double Position)> labels, double minLeft) {
         if (labels.Count == 0)
             return;
+
+        var footerTop = plot.Bottom + ChartAxis.FooterGap;
+        if (labels.Count > 1
+            && !ChartAxis.EndLabelsFit(plot.Width, labels[0].Label.Width, labels[^1].Label.Width)) {
+            var oldest = labels[0].Label;
+            if (ChartAxis.LoneLabelLeft(plot.Left, plot.Right, oldest.Width, minLeft) is { } left)
+                context.DrawText(oldest, new Point(left, footerTop));
+            return;
+        }
 
         var widest = 0.0;
         foreach (var (label, _) in labels)
@@ -499,7 +508,6 @@ public partial class Sparkline : UserControl {
         var kept = ChartAxis.FitLabelCount(plot.Width, widest + ChartAxis.LabelGap, labels.Count);
         var step = kept > 1 ? (labels.Count - 1) / (kept - 1) : labels.Count;
 
-        var footerTop = plot.Bottom + ChartAxis.FooterGap;
         for (var i = 0; i < labels.Count; i += step) {
             var (label, position) = labels[i];
             context.DrawText(label,

@@ -123,6 +123,19 @@ public static class ChartAxis {
         return 2;
     }
 
+    /// <summary>Whether the two end time labels can sit side by side under a plot this wide. A chart that
+    /// cannot hold both keeps the oldest, which is the one that says how far back it reaches.</summary>
+    public static bool EndLabelsFit(double plotWidth, double oldestWidth, double newestWidth) =>
+        oldestWidth + LabelGap + newestWidth <= plotWidth;
+
+    /// <summary>Where the oldest label starts when it is drawn alone: at the plot's left edge, or further left
+    /// where that would run it past the right edge. Null when that would take it past
+    /// <paramref name="minLeft"/>, and the label is left out. The value labels sit above this row.</summary>
+    public static double? LoneLabelLeft(double plotLeft, double plotRight, double labelWidth, double minLeft) {
+        var left = Math.Min(plotLeft, plotRight - labelWidth);
+        return left >= minLeft ? left : null;
+    }
+
     /// <summary>Builds a top-to-bottom label set over <paramref name="divisions"/> bands. The bottom is a
     /// bare "0" — a zero needs no unit on any scale.</summary>
     private static IReadOnlyList<string> Labels(int divisions, string unit, Func<int, string> format,

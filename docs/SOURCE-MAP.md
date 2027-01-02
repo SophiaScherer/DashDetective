@@ -202,7 +202,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  GridLine snaps a grid line to the half-pixel AND clamps it inside the plot
                                  — an edge line drew half outside a chart that does not clip, bleeding into
                                  the padding of whatever hosted it; RateLabels builds the three value labels
-                                 for a throughput axis. Pure geometry: text is MEASURED by the control,
+                                 for a throughput axis; EndLabelsFit drops the newest time label where
+                                 the two ends would overlap, and LoneLabelLeft keeps the one left inside
+                                 the plot's right edge. Pure geometry: text is MEASURED by the control,
                                  which alone has the typeface, and COMPOSED here, which is what keeps the
                                  layout rules testable with no render backend). MinHeightForLabels is the
                                  floor Sparkline measures against so two end labels never overlap at large
@@ -296,7 +298,11 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  applies as the presenter's Margin). Never ScrollViewer Padding: the scroll
                                  extent leaves it out. ScrollViewerInsetTests pins both)
         Widgets.axaml           (the WidgetPanel and WidgetTable templates — TemplateBinding throughout,
-                                 and the :collapsed rules. The chevron is a FoldButton (a Button
+                                 and the :collapsed rules. The header row is a
+                                 JustifiedWrapPanel, so HeaderContent drops to its own line rather than
+                                 being squeezed away, around a DockPanel for the chevron and a WrapPanel
+                                 for title and lead, so the lead drops to its own line too. A Grid of
+                                 Auto columns measures unbounded and cut a long title at the edge. The chevron is a FoldButton (a Button
                                  exposing ExpandCollapse), not a ToggleButton: Fluent's checked/pressed states would all need undoing,
                                  and Button.bare already strips the chrome. Its hit target is the
                                  Processes table's Button.chev idiom — stretched, with a NEGATIVE vertical
@@ -437,6 +443,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  control's own, else its item view model's where the children are
                                  generated. The attached one is for a tile written out by hand, which
                                  is the only kind that cannot name itself)
+        JustifiedWrapPanel.cs   (the widget header's row: a justified WrapPanel that asks only for its
+                                 children's width. The stock one asks for all it is offered, which
+                                 stretched the content-sized Settings column)
         UniformFlowPanel.cs     (equal-width columns that wrap rather than shrink past MinItemWidth.
                                  With DragGrip set it also drags to reorder, through the same ReorderDrag
                                  a board uses — its children are usually generated, so the order is
@@ -2312,7 +2321,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
 ```
       /Performance              PerformanceView.axaml(.cs) + PerformanceViewModel.cs
                                 (LIVE — Task-Manager-style master-detail: a 220px resource-selector
-                                 rail (ResourceRow item VMs) swaps a right detail pane — one large
+                                 rail (ResourceRow item VMs) swaps a right detail pane (MinWidth 220, so
+                                 the two fit the window minimum) — one large
                                  Sparkline utilization chart + a 4-tile stat strip (StatTile item VMs).
                                  Fills the viewport via ISelfScrollingPage, like File Explorer. All five
                                  resources (CPU/Memory/Disk/GPU/Ethernet) subscribe to the shared

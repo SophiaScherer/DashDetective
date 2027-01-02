@@ -82,7 +82,8 @@
             <controls:WidgetPanel WidgetId="dashboard.cpu" MinWidth="340" layout:WidgetBoard.MaxSlotWidth="760"
                                   Title="CPU Utilization" Subtitle="{Binding CpuChartCaption}">
                 <controls:WidgetPanel.HeaderContent>
-                    <TextBlock Text="{Binding CpuPercentText}" FontSize="{DynamicResource TextSizeCompact}" Foreground="{DynamicResource ChartCpuText}"/>
+                    <TextBlock Text="{Binding CpuPercentText}" FontSize="{DynamicResource TextSizeCompact}" Foreground="{DynamicResource ChartCpuText}"
+                               TextTrimming="CharacterEllipsis"/>
                 </controls:WidgetPanel.HeaderContent>
                 <!-- A double click on the body opens this device in Performance; the header keeps its
                      drag and fold. The name is set apart from the tooltip and says no "double-click":
@@ -100,7 +101,8 @@
             <controls:WidgetPanel WidgetId="dashboard.memory" MinWidth="340" layout:WidgetBoard.MaxSlotWidth="760"
                                   Title="Memory Utilization" Subtitle="{Binding MemoryChartCaption}">
                 <controls:WidgetPanel.HeaderContent>
-                    <TextBlock Text="{Binding MemoryUtilizationText}" FontSize="{DynamicResource TextSizeCompact}" Foreground="{DynamicResource ChartMemoryText}"/>
+                    <TextBlock Text="{Binding MemoryUtilizationText}" FontSize="{DynamicResource TextSizeCompact}" Foreground="{DynamicResource ChartMemoryText}"
+                               TextTrimming="CharacterEllipsis"/>
                 </controls:WidgetPanel.HeaderContent>
                 <vm:DashboardLink Classes="bare openChart" Command="{Binding OpenMemoryChartCommand}"
                         ToolTip.Tip="Double-click to open Memory in Performance"
@@ -168,7 +170,8 @@
                              filter adapter, and an untrimmed TextBlock overflows its column into the key. -->
                         <TextBlock Grid.Column="0" Classes="cardSub" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis"
-                                   Text="{Binding NetworkChartCaption}"/>
+                                   Text="{Binding NetworkChartCaption}"
+                                   ToolTip.Tip="{Binding NetworkChartCaption}"/>
                         <controls:ChartLegend Grid.Column="1"
                                               Label1="Download" Brush1="{DynamicResource ChartNetDown}"
                                               Label2="Upload" Brush2="{DynamicResource ChartNetUp}"
