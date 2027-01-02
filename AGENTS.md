@@ -627,7 +627,8 @@ axis starts there — and only the oldest label says "ago", the rest of the row 
 
 A label set must land on the grid lines it is read against: `PercentLabels` / `RateLabels` / `TickLabels`
 take the band count, and `ChartAxis.FitLabelCount` drops a set too big for its plot to a sparser one that
-still lands on lines, never below the two ends.
+still lands on lines, never below the two ends. The time axis goes one step further: where even
+its two ends would overlap (`ChartAxis.EndLabelsFit`), only the oldest is drawn.
 
 Namespaces follow folders: `DashDetective.Shared`, `DashDetective.Shared.Controls`,
 `DashDetective.Services.Theming`, `DashDetective.Shell`, `DashDetective.Shell.Navigation`,
