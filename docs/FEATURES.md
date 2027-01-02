@@ -2385,7 +2385,9 @@ shape now exists once. Six rules, all load-bearing:
 1. **A titled panel is a `WidgetPanel`.** `Title`, `Subtitle`, `HeaderLead` (content against the title),
    `HeaderContent` (content at the far end), `WidgetId` as `{page}.{slug}`. A surviving
    `Border Classes="panel"` is a *surface* — a pane, the Help modal, a drive card — not a widget.
-   The header gives `HeaderContent` only the width the title and lead leave, so **text placed there must
+   `HeaderLead` and `HeaderContent` each drop to their own line, at up to the full width, when they do not
+   fit; on one line the content stays at the far end. Only something wider than a whole line trims, with an
+   ellipsis. The title and subtitle carry a tooltip, and **text placed in either slot must
    carry its own `TextTrimming` and a tooltip of the full text** (Performance's Spec, the Dashboard's
    adapter name, Network's connection summary) — a bare `TextBlock` is cut at the edge with no ellipsis.
    It can also **fold shut from a header chevron or a double-click of the heading**, opt-in by handing it

@@ -243,57 +243,65 @@
                          far end of the row. With several drives the name becomes a chevron toggle that lists
                          the others; with one there is nothing to switch to, so it stays text. -->
                     <controls:WidgetPanel.HeaderLead>
-                        <StackPanel Orientation="Horizontal" Spacing="2">
-                            <TextBlock Classes="panelTitle" Text="—" Margin="6,0" VerticalAlignment="Center"
+                        <!-- DockPanels, not horizontal StackPanels, which measure unbounded: a long drive
+                             name could never trim. -->
+                        <DockPanel HorizontalSpacing="2">
+                            <TextBlock DockPanel.Dock="Left" Classes="panelTitle" Text="—" Margin="6,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextMuted}"/>
-                            <TextBlock Classes="panelTitle" VerticalAlignment="Center"
-                                       IsVisible="{Binding !Page.HasMultipleDrives}"
-                                       Text="{Binding Page.SelectedDrive.Name}"/>
-                            <Panel IsVisible="{Binding Page.HasMultipleDrives}">
-                                <ToggleButton x:Name="DriveButton" Classes="drivePick"
-                                              IsChecked="{Binding Page.DrivePickerOpen, Mode=TwoWay}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Text="{Binding Page.SelectedDrive.Name}"/>
-                                        <TextBlock Text="▾"/>
-                                    </StackPanel>
-                                </ToggleButton>
-                                <!-- Light dismiss closes it on an outside click; picking a drive closes it
-                                     through DrivePickerOpen, which SelectDrive clears. -->
-                                <Popup PlacementTarget="{Binding #DriveButton}"
-                                       Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
-                                       IsLightDismissEnabled="True"
-                                       IsOpen="{Binding Page.DrivePickerOpen, Mode=TwoWay}">
-                                    <!-- A popup is its own visual root, so it carries the interface scale itself. -->
-                                    <controls:ScaleHost Scale="{DynamicResource UiScale}">
-                                        <Border Background="{DynamicResource CardBackground}"
-                                                BorderBrush="{DynamicResource Hairline}" BorderThickness="1"
-                                                CornerRadius="8" Padding="6" MinWidth="200"
-                                                BoxShadow="{StaticResource ShadowPopup}">
-                                            <ItemsControl ItemsSource="{Binding Page.Drives}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:DriveCard">
-                                                        <Button Classes="bare" Command="{Binding SelectCommand}"
-                                                                HorizontalAlignment="Stretch"
-                                                                HorizontalContentAlignment="Stretch">
-                                                            <Border Classes="driveOption"
-                                                                    Classes.selected="{Binding IsSelected}">
-                                                                <Grid ColumnDefinitions="*,Auto">
-                                                                    <TextBlock Grid.Column="0" Text="{Binding Name}"
-                                                                               TextTrimming="CharacterEllipsis"/>
-                                                                    <TextBlock Grid.Column="1" Text="✓" Margin="8,0,0,0"
-                                                                               IsVisible="{Binding IsSelected}"
-                                                                               Foreground="{DynamicResource AccentText}"/>
-                                                                </Grid>
-                                                            </Border>
-                                                        </Button>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </Border>
-                                    </controls:ScaleHost>
-                                </Popup>
+                            <Panel HorizontalAlignment="Left">
+                                <TextBlock Classes="panelTitle" VerticalAlignment="Center"
+                                           IsVisible="{Binding !Page.HasMultipleDrives}"
+                                           Text="{Binding Page.SelectedDrive.Name}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip.Tip="{Binding Page.SelectedDrive.Name}"/>
+                                <Panel IsVisible="{Binding Page.HasMultipleDrives}">
+                                    <ToggleButton x:Name="DriveButton" Classes="drivePick"
+                                                  ToolTip.Tip="{Binding Page.SelectedDrive.Name}"
+                                                  IsChecked="{Binding Page.DrivePickerOpen, Mode=TwoWay}">
+                                        <DockPanel HorizontalSpacing="6">
+                                            <TextBlock DockPanel.Dock="Right" Text="▾"/>
+                                            <TextBlock Text="{Binding Page.SelectedDrive.Name}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </ToggleButton>
+                                    <!-- Light dismiss closes it on an outside click; picking a drive closes it
+                                         through DrivePickerOpen, which SelectDrive clears. -->
+                                    <Popup PlacementTarget="{Binding #DriveButton}"
+                                           Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
+                                           IsLightDismissEnabled="True"
+                                           IsOpen="{Binding Page.DrivePickerOpen, Mode=TwoWay}">
+                                        <!-- A popup is its own visual root, so it carries the interface scale itself. -->
+                                        <controls:ScaleHost Scale="{DynamicResource UiScale}">
+                                            <Border Background="{DynamicResource CardBackground}"
+                                                    BorderBrush="{DynamicResource Hairline}" BorderThickness="1"
+                                                    CornerRadius="8" Padding="6" MinWidth="200"
+                                                    BoxShadow="{StaticResource ShadowPopup}">
+                                                <ItemsControl ItemsSource="{Binding Page.Drives}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:DriveCard">
+                                                            <Button Classes="bare" Command="{Binding SelectCommand}"
+                                                                    HorizontalAlignment="Stretch"
+                                                                    HorizontalContentAlignment="Stretch">
+                                                                <Border Classes="driveOption"
+                                                                        Classes.selected="{Binding IsSelected}">
+                                                                    <Grid ColumnDefinitions="*,Auto">
+                                                                        <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                                                   TextTrimming="CharacterEllipsis"/>
+                                                                        <TextBlock Grid.Column="1" Text="✓" Margin="8,0,0,0"
+                                                                                   IsVisible="{Binding IsSelected}"
+                                                                                   Foreground="{DynamicResource AccentText}"/>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+                                        </controls:ScaleHost>
+                                    </Popup>
+                                </Panel>
                             </Panel>
-                        </StackPanel>
+                        </DockPanel>
                     </controls:WidgetPanel.HeaderLead>
                     <StackPanel Spacing="12">
                         <controls:Sparkline Classes="chartPanel" Fill="True" ShowGrid="True" StrokeThickness="1.8"

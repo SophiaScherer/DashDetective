@@ -259,7 +259,8 @@
                                   WidgetId="network.connections" Title="Active Connections">
                 <controls:WidgetPanel.HeaderContent>
                     <TextBlock Text="{Binding ConnectionsSummary}" FontSize="{DynamicResource TextSizeCaption}"
-                               Foreground="{DynamicResource TextSubtle}" TextTrimming="CharacterEllipsis"/>
+                               Foreground="{DynamicResource TextSubtle}" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding ConnectionsSummary}"/>
                 </controls:WidgetPanel.HeaderContent>
                 <StackPanel Spacing="10">
                     <!-- The whole page scrolls, so the table has to bound its own body or it never
