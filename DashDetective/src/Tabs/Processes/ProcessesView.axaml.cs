@@ -40,8 +40,14 @@ public partial class ProcessesView : UserControl {
         TextScaleWatch.Watch(this, scale => {
             _textScale = scale;
             _viewModel?.SetTextScale(scale);
+            ArrangeFilterRow();
         });
+        SizeChanged += (_, _) => ArrangeFilterRow();
     }
+
+    // Decided from the page's width, which stacking cannot change, so the switch cannot feed itself.
+    private void ArrangeFilterRow() =>
+        FilterRow.Classes.Set("stacked", ProcessTableLayout.StacksFilterRow(Bounds.Width, _textScale));
 
     // ----- Column reorder -----
     //

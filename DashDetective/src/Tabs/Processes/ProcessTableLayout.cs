@@ -1,4 +1,5 @@
 using DashDetective.Shared.Layout;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -42,6 +43,18 @@ public static class ProcessTableLayout {
     /// scale reads as 100 %.</summary>
     public static double MinTableWidthAt(double textScale) =>
         RequiredWidth(double.IsFinite(textScale) && textScale > 0 ? textScale : 1);
+
+    /// <summary>The page width at 100 % text below which the filter takes a line of its own: the actions,
+    /// the selection count and a usable field no longer fit side by side.</summary>
+    private const double FilterRowBreakpoint = 560;
+
+    /// <summary>Whether the filter row stacks at this page width. An unmeasured width does not.</summary>
+    internal static bool StacksFilterRow(double width, double textScale) =>
+        width > 0 && width < FilterRowBreakpoint * textScale;
+
+    /// <summary>The name cell's chevron slot: 16px, widening once the glyph (about 10px at 100 % text)
+    /// outgrows it.</summary>
+    internal static double ChevronSlotWidth(double textScale) => Math.Max(16, 10 * textScale);
 
     private static double RequiredWidth(double textScale) {
         var order = ProcessColumns.DefaultOrder;

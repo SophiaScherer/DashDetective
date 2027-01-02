@@ -1590,7 +1590,9 @@ behind it that must not be quietly undone:
   them by the scale (the gaps stay put) and the grid's `MinWidth` binds to `ProcessesViewModel.MinTableWidth`;
   the view feeds the scale from `TextScaleWatch`, which reads the Caption rung. Columns still never drop —
   a 150 % table scrolls sideways sooner. The filter box has a `MinHeight` of 30 rather than a `Height`, and
-  the row checkbox is the Subhead rung square (15px at 100 %), so both grow with the text beside them.
+  the row checkbox is the Subhead rung square (15px at 100 %), so both grow with the text beside them; the
+  chevron slot widens past 16px only once its glyph needs it. STATUS is sized for "Not responding", and
+  still ellipsizes with a tooltip as a backstop.
 - **Columns are drag-reorderable and persisted.** `ProcessColumnId` + `ProcessColumns` (one table of
   per-column minimum width and weight) + `ProcessColumnOrder` (the codec). Each cell binds its
   `Grid.Column` to a view-model index, so a reorder moves cells rather than rebuilding the table.
@@ -1636,12 +1638,15 @@ behind it that must not be quietly undone:
   runs. The kill sits behind `IProcessTerminator` purely so it is testable — it used to be a bare
   `Process.Kill()` no test could reach without killing something on the machine running the suite.
 - **The actions live on the table's filter row**, not the summary strip, beside the rows they act on and
-  next to a selection count. Rows also carry a context menu (End task / Properties / Expand-collapse /
-  Copy PID) **declared once and shared**, never per row — a per-row `MenuFlyout` would build a few
-  thousand controls for a list this long. Nothing in it binds to a row: the right-click puts the row
-  into the selection first (`PrepareContextMenu`: outside it replaces the selection, inside a multi-selection
-  the row becomes the primary one and the rest stay), **on the tunneling press**, so it lands before the
-  flyout opens. `ContextRequested` was tried for that and silently never fired.
+  next to a selection count. Below `560px × text scale` of page width the row stacks
+  (`ProcessTableLayout.StacksFilterRow`): the filter takes a full line and the actions wrap under it. A
+  failure message sits under the table, and the selection count's room is reserved, so selecting never
+  moves the rows. Rows also carry a context menu (End task / Properties / Expand-collapse / Copy PID)
+  **declared once and shared**, never per row — a per-row `MenuFlyout` would build a few thousand controls
+  for a list this long. Nothing in it binds to a row: the right-click puts the row into the selection
+  first (`PrepareContextMenu`: outside it replaces the selection, inside a multi-selection the row becomes
+  the primary one and the rest stay), **on the tunneling press**, so it lands before the flyout opens.
+  `ContextRequested` was tried for that and silently never fired.
 - **A plain click on the row that is the whole selection deselects it** (`ProcessRowClick`). It is
   decided on the tunneling press (click count 1, no modifier, left button) and carried out by the row's
   tap, since by the tap a double-click's first click has already changed the state; a drag cancels the

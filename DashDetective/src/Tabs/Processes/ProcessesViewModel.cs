@@ -169,7 +169,13 @@ public partial class ProcessesViewModel : ViewModelBase, IRefreshablePage, ILive
     [ObservableProperty] private double _minTableWidth = ProcessTableLayout.MinTableWidth;
 
     /// <summary>Reports the text scale (from the view: a resource has no converter-free path to here).</summary>
-    public void SetTextScale(double textScale) => MinTableWidth = ProcessTableLayout.MinTableWidthAt(textScale);
+    public void SetTextScale(double textScale) {
+        MinTableWidth = ProcessTableLayout.MinTableWidthAt(textScale);
+        ChevronSlotWidth = ProcessTableLayout.ChevronSlotWidth(textScale);
+    }
+
+    /// <summary>Width of the expand chevron's slot, the same on every row so names stay aligned.</summary>
+    [ObservableProperty] private double _chevronSlotWidth = ProcessTableLayout.ChevronSlotWidth(1);
 
     // Where each cell sits. The header cells and the row template bind their Grid.Column to these, so a
     // reorder moves the cells rather than rebuilding the table.

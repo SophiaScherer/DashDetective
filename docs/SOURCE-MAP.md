@@ -2439,6 +2439,12 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                                          Encoding is EnumListCodec's; only Resolve, which
                                                          forces the pinned column leftmost, is local)
                                 ProcessSortState.cs     (codec for the remembered sort column+direction)
+                                ProcessTableLayout.cs   (pure layout arithmetic: the column definitions
+                                                         for an order, the width floor below which the
+                                                         table scrolls, when the filter row stacks and
+                                                         how wide the chevron slot is, all following the
+                                                         text scale. Stacking is decided from the PAGE
+                                                         width, which the switch cannot change)
                                 IProcessTerminator.cs   (seam: ends a process and reports whether it
                                                          exited. Exists so End task is testable — see
                                                          ProcessTerminator.cs beside it. NOT a platform
