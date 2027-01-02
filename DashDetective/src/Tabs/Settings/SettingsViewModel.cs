@@ -69,7 +69,8 @@ public partial class SettingsViewModel : ViewModelBase {
     /// and read by <see cref="Reveal"/> so a search jump can reopen the card it lands in.</summary>
     public WidgetCollapse Collapse { get; } = new();
 
-    /// <summary>The Keyboard card's rows, grouped by scope exactly as Help lists them.</summary>
+    /// <summary>The Keyboard card's rows under Help's scope headings, one per shortcut: a row that stood
+    /// for a run would rebind only its first member.</summary>
     public ObservableCollection<ShortcutRowGroup> ShortcutGroups { get; } = [];
 
     /// <summary>Whether anything has been rebound, which offers "Restore defaults".</summary>
@@ -273,7 +274,7 @@ public partial class SettingsViewModel : ViewModelBase {
     /// <summary>Rebuilds the rows from the live bindings, reusing the existing row objects where the
     /// grouping has not changed so a rebind does not blink the whole card away and back.</summary>
     private void RebuildShortcutRows() {
-        var groups = Shortcuts.HelpGroups;
+        var groups = Shortcuts.Groups;
 
         if (ShortcutGroups.Count == groups.Count) {
             for (var i = 0; i < groups.Count; i++)
@@ -363,7 +364,7 @@ public partial class SettingsViewModel : ViewModelBase {
     private string DescribeAction(ShortcutId id) {
         foreach (var shortcut in Shortcuts.All)
             if (shortcut.Id == id)
-                return shortcut.Description.Length > 0 ? $"\"{shortcut.Description}\"" : "in use";
+                return $"\"{shortcut.Description}\"";
 
         return "in use";
     }

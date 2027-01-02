@@ -13,6 +13,7 @@ using DashDetective.Tabs.Settings;
 using DashDetective.Tests.Fakes;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace DashDetective.Tests.Tabs.Settings;
@@ -131,6 +132,43 @@ public class SettingsViewModelTests {
         viewModel.Accent.HexText = "#1a3a8a";
 
         Assert.Equal(0, changes);
+    }
+
+    [Fact]
+    public void ShortcutGroups_ListEveryShortcutId() {
+        var viewModel = Create(new FakeStartupRegistration(enabled: false));
+
+        var ids = viewModel.ShortcutGroups.SelectMany(g => g.Rows).Select(r => r.Id).Distinct();
+
+        Assert.Equal(Enum.GetValues<ShortcutId>().Order(), ids.Order());
+    }
+
+    [Theory]
+    [InlineData(ShortcutId.NavigateTab5)]
+    [InlineData(ShortcutId.SelectPreviousResult)]
+    public void Rebind_RunMember_ChangesItsOwnRowOnly(ShortcutId id) {
+        var viewModel = Create(new FakeStartupRegistration(enabled: false));
+        var rows = viewModel.ShortcutGroups.SelectMany(g => g.Rows).ToList();
+        var others = rows.Where(r => r.Id != id).Select(r => r.Keys).ToList();
+        var row = rows.Single(r => r.Id == id);
+
+        viewModel.Rebind(row, new KeyGesture(Key.G, KeyModifiers.Control));
+
+        // The same row objects, because the capture box sits on them.
+        Assert.Equal(rows, viewModel.ShortcutGroups.SelectMany(g => g.Rows));
+        Assert.Equal("Ctrl+G", row.Keys);
+        Assert.True(row.IsCustom);
+        Assert.Equal(others, rows.Where(r => r.Id != id).Select(r => r.Keys));
+    }
+
+    [Fact]
+    public void Rebind_ClashWithATabJump_NamesThatTab() {
+        var viewModel = Create(new FakeStartupRegistration(enabled: false));
+        var row = viewModel.ShortcutGroups.SelectMany(g => g.Rows).Single(r => r.Id == ShortcutId.Export);
+
+        viewModel.Rebind(row, new KeyGesture(Key.D3, KeyModifiers.Control));
+
+        Assert.Equal("Ctrl+3 is already \"Jump to tab 3 (Processes)\".", row.Note);
     }
 
     /// <summary>Nothing was rebound, so the command returns early and there is nothing to confirm. A

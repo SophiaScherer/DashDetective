@@ -63,13 +63,13 @@ public class ShortcutBindingsTests {
     }
 
     /// <summary>An untouched entry keeps the catalog's hand-written copy, which says things a formatter
-    /// cannot — "Ctrl+1 … Ctrl+9" covers nine bindings in one row.</summary>
+    /// cannot — "F5 / Ctrl+R" names both of Refresh's gestures.</summary>
     [Fact]
     public void AnUntouchedShortcut_KeepsItsHandWrittenKeys() {
         var bindings = new ShortcutBindings();
 
-        var tabs = bindings.All.Single(shortcut => shortcut.Id == ShortcutId.NavigateTab1);
-        Assert.Equal("Ctrl+1 … Ctrl+9", tabs.Keys);
+        var refresh = bindings.All.Single(shortcut => shortcut.Id == ShortcutId.Refresh);
+        Assert.Equal("F5 / Ctrl+R", refresh.Keys);
     }
 
     // ----- Conflicts -----
@@ -292,6 +292,61 @@ public class ShortcutBindingsTests {
 
         Assert.Equal("Alt+←", bindings.KeysFor(ShortcutId.Back));
         Assert.Equal([ShortcutId.Back], bindings.Resolve(Key.Left, KeyModifiers.Alt, false, ShortcutScope.Global));
+    }
+
+    // ----- Runs -----
+
+    private static IEnumerable<string> HelpKeys(ShortcutBindings bindings, ShortcutScope scope) =>
+        bindings.HelpGroups.SelectMany(group => group.Shortcuts)
+            .Where(shortcut => shortcut.Scope == scope)
+            .Select(shortcut => shortcut.Keys);
+
+    [Theory]
+    [InlineData(ShortcutId.NavigateTab5, ShortcutScope.Global)]
+    [InlineData(ShortcutId.SelectPreviousResult, ShortcutScope.Search)]
+    public void Rebind_RunMember_ResolvesWithoutMovingItsSiblings(ShortcutId id, ShortcutScope scope) {
+        var bindings = new ShortcutBindings();
+        var before = bindings.All.Where(s => s.Id != id).Select(s => s.Keys).ToList();
+
+        Assert.True(bindings.TryRebind(id, new KeyGesture(Key.G, KeyModifiers.Control), out _));
+
+        Assert.True(Resolves(bindings, Key.G, KeyModifiers.Control, scope, out var resolved));
+        Assert.Equal(id, resolved);
+        Assert.Equal("Ctrl+G", bindings.KeysFor(id));
+        Assert.Equal(before, bindings.All.Where(s => s.Id != id).Select(s => s.Keys));
+    }
+
+    [Fact]
+    public void HelpGroups_UntouchedRuns_AreOneRowEach() {
+        var bindings = new ShortcutBindings();
+
+        Assert.Equal(["↓ / ↑"], HelpKeys(bindings, ShortcutScope.Search));
+        Assert.Single(HelpKeys(bindings, ShortcutScope.Global), "Ctrl+1 … Ctrl+9");
+        Assert.DoesNotContain("Ctrl+2", HelpKeys(bindings, ShortcutScope.Global));
+    }
+
+    [Fact]
+    public void HelpGroups_ReboundRunMember_ListsEveryMemberWithItsOwnKeys() {
+        var bindings = new ShortcutBindings();
+        bindings.TryRebind(ShortcutId.NavigateTab5, new KeyGesture(Key.G, KeyModifiers.Control), out _);
+
+        Assert.Equal(
+            ["Ctrl+1", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+G", "Ctrl+6", "Ctrl+7", "Ctrl+8", "Ctrl+9"],
+            HelpKeys(bindings, ShortcutScope.Global).Take(9));
+        Assert.Equal(["↓ / ↑"], HelpKeys(bindings, ShortcutScope.Search));   // the other run is untouched
+    }
+
+    [Fact]
+    public void HelpGroups_ReboundRunMemberReset_CondensesAgain() {
+        var bindings = new ShortcutBindings();
+        Assert.Equal(["↓ / ↑"], HelpKeys(bindings, ShortcutScope.Search));
+
+        bindings.TryRebind(ShortcutId.SelectPreviousResult, new KeyGesture(Key.PageUp), out _);
+        Assert.Equal(["↓", "PgUp"], HelpKeys(bindings, ShortcutScope.Search));
+
+        bindings.ResetToDefault(ShortcutId.SelectPreviousResult);
+
+        Assert.Equal(["↓ / ↑"], HelpKeys(bindings, ShortcutScope.Search));
     }
 
     [Fact]

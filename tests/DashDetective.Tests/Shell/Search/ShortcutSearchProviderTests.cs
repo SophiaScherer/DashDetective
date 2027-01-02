@@ -2,7 +2,6 @@ using DashDetective.Shared.Shortcuts;
 using DashDetective.Shell.Search;
 using DashDetective.Shell.Search.Providers;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -50,15 +49,10 @@ public class ShortcutSearchProviderTests {
     }
 
     [Fact]
-    public async Task QueryAsync_SkipsTheEntriesHelpItselfHides() {
-        // Ctrl+2…Ctrl+8 are covered by the Ctrl+1 row and carry no copy of their own, so they must not
-        // surface as blank rows.
-        var results = await Query("tab");
+    public async Task QueryAsync_UntouchedRun_IsOneResult() {
+        var results = await Query("jump to");
 
-        Assert.All(results, r => Assert.False(string.IsNullOrWhiteSpace(r.Title)));
-        Assert.Equal(
-            ShortcutCatalog.All.Count(s => s.ShowInHelp),
-            ShortcutCatalog.HelpGroups.Sum(g => g.Shortcuts.Count));
+        Assert.Equal("General · Ctrl+1 … Ctrl+9", Assert.Single(results).Subtitle);
     }
 
     [Fact]

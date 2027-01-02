@@ -9,8 +9,8 @@ namespace DashDetective.Shell.Search.Providers;
 
 /// <summary>
 /// Finds keyboard shortcuts by what they do, so "export" turns up Ctrl+E without the user having to
-/// remember it. Reads <see cref="ShortcutCatalog.HelpGroups"/> rather than the flat table: the groups
-/// already carry the scope's display title and already exclude the entries Help hides, so a result's
+/// remember it. Reads <see cref="ShortcutBindings.HelpGroups"/> rather than the flat table: the groups
+/// already carry the scope's display title and condense untouched runs the way Help does, so a result's
 /// subtitle reads "General · Ctrl+E" with nothing restated here.
 ///
 /// Picking one opens Help rather than firing the shortcut — the answer to "how do I export?" is the

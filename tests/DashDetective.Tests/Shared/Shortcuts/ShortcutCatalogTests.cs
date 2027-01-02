@@ -1,5 +1,6 @@
 using Avalonia.Input;
 using DashDetective.Shared.Shortcuts;
+using DashDetective.Shell.Help;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,8 +59,8 @@ public class ShortcutCatalogTests {
     }
 
     [Fact]
-    public void All_EntriesShownInHelpCarryTrimmedCopy() {
-        foreach (var shortcut in ShortcutCatalog.All.Where(s => s.ShowInHelp)) {
+    public void All_EveryEntryCarriesTrimmedCopy() {
+        foreach (var shortcut in ShortcutCatalog.All) {
             Assert.False(string.IsNullOrWhiteSpace(shortcut.Keys));
             Assert.False(string.IsNullOrWhiteSpace(shortcut.Description));
             Assert.Equal(shortcut.Keys.Trim(), shortcut.Keys);
@@ -68,13 +69,34 @@ public class ShortcutCatalogTests {
     }
 
     [Fact]
-    public void HelpGroups_ListEveryShortcutMarkedForHelpExactlyOnce() {
+    public void HelpGroups_ListEveryLoneShortcutAndEachRunOnce() {
         var listed = ShortcutCatalog.HelpGroups.SelectMany(g => g.Shortcuts).ToList();
-        var expected = ShortcutCatalog.All.Where(s => s.ShowInHelp).ToList();
+        var lone = ShortcutCatalog.All.Count(s => s.Run is null);
+        var runs = ShortcutCatalog.All.Select(s => s.Run).OfType<ShortcutRun>().Distinct().ToList();
 
-        Assert.Equal(expected.Count, listed.Count);
-        Assert.Equal(expected.Select(s => s.Id).OrderBy(id => id), listed.Select(s => s.Id).OrderBy(id => id));
+        Assert.Equal(lone + runs.Count, listed.Count);
+        foreach (var run in runs)
+            Assert.Single(listed, s => s.Keys == run.Keys && s.Description == run.Description);
     }
+
+    /// <summary>The jumps name their page, and a nav item cannot be built headlessly, so they are held to
+    /// Help's tour, which lists the pages in the same order.</summary>
+    [Fact]
+    public void All_TabJumps_NameThePagesInNavigationOrder() {
+        var jumps = ShortcutCatalog.All
+            .Where(s => s.Id is >= ShortcutId.NavigateTab1 and <= ShortcutId.NavigateTab9)
+            .Select(s => s.Description);
+        var pages = HelpContent.GettingStarted
+            .Where(topic => topic.Key.StartsWith("page.", StringComparison.Ordinal))
+            .Select((topic, i) => $"Jump to tab {i + 1} ({topic.Title})");
+
+        Assert.Equal(pages, jumps);
+    }
+
+    [Fact]
+    public void Group_ListsEveryEntryOnItsOwnRow() =>
+        Assert.Equal(ShortcutCatalog.All.Count,
+                     ShortcutCatalog.Group(ShortcutCatalog.All).Sum(g => g.Shortcuts.Count));
 
     [Fact]
     public void HelpGroups_CarryATitleAndAtLeastOneRow() {

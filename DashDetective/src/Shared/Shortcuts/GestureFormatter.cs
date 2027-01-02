@@ -7,7 +7,7 @@ namespace DashDetective.Shared.Shortcuts;
 /// Renders a <see cref="KeyGesture"/> the way the Help copy spells it — "Ctrl+Shift+T", "Alt+↑", "Esc".
 ///
 /// The catalog's default entries carry hand-written <c>Keys</c> strings, which say things a formatter
-/// cannot ("Ctrl+1 … Ctrl+9" covers nine bindings in one row). A <b>rebound</b> shortcut has no such
+/// cannot ("F5 / Ctrl+R" names both of Refresh's gestures). A <b>rebound</b> shortcut has no such
 /// string, so this generates one, which is what keeps Help and the Settings list honest about a binding
 /// the user chose rather than leaving them describing the default it replaced.
 /// </summary>
