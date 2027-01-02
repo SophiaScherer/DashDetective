@@ -197,6 +197,25 @@ public class ChartAxisTests {
     public void RateLabels_CeilingThatRoundsToAThousand_ReadsInTheNextUnit() =>
         Assert.Equal(new[] { "1.0 Gbps", "0.5", "0" }, ChartAxis.RateLabels(999.6, 2));
 
+    [Theory]
+    [InlineData(100, true)]
+    [InlineData(40 + ChartAxis.LabelGap + 20, true)]
+    [InlineData(40 + ChartAxis.LabelGap + 19, false)]
+    public void EndLabelsFit_NeedsBothLabelsAndTheGapBetweenThem(double plotWidth, bool fits) =>
+        Assert.Equal(fits, ChartAxis.EndLabelsFit(plotWidth, 40, 20));
+
+    [Fact]
+    public void LoneLabelLeft_LabelThatFits_StartsAtThePlot() =>
+        Assert.Equal(40, ChartAxis.LoneLabelLeft(40, 100, 50, 20));
+
+    [Fact]
+    public void LoneLabelLeft_LabelWiderThanThePlot_EndsAtItsRightEdge() =>
+        Assert.Equal(30, ChartAxis.LoneLabelLeft(40, 100, 70, 20));
+
+    [Fact]
+    public void LoneLabelLeft_NoRoomEvenShifted_IsLeftOut() =>
+        Assert.Null(ChartAxis.LoneLabelLeft(40, 100, 81, 20));
+
     [Fact]
     public void RateLabels_NaNCeiling_ReadsAsZero() =>
         Assert.DoesNotContain(ChartAxis.RateLabels(double.NaN, 2), label => label.Contains("NaN"));

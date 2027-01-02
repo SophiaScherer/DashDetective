@@ -202,7 +202,9 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
                                  GridLine snaps a grid line to the half-pixel AND clamps it inside the plot
                                  — an edge line drew half outside a chart that does not clip, bleeding into
                                  the padding of whatever hosted it; RateLabels builds the three value labels
-                                 for a throughput axis. Pure geometry: text is MEASURED by the control,
+                                 for a throughput axis; EndLabelsFit drops the newest time label where
+                                 the two ends would overlap, and LoneLabelLeft keeps the one left inside
+                                 the plot's right edge. Pure geometry: text is MEASURED by the control,
                                  which alone has the typeface, and COMPOSED here, which is what keeps the
                                  layout rules testable with no render backend). MinHeightForLabels is the
                                  floor Sparkline measures against so two end labels never overlap at large
@@ -2312,7 +2314,8 @@ stamps it into the exe. Its source, the mark and the wordmark as SVG, is `docs/b
 ```
       /Performance              PerformanceView.axaml(.cs) + PerformanceViewModel.cs
                                 (LIVE — Task-Manager-style master-detail: a 220px resource-selector
-                                 rail (ResourceRow item VMs) swaps a right detail pane — one large
+                                 rail (ResourceRow item VMs) swaps a right detail pane (MinWidth 220, so
+                                 the two fit the window minimum) — one large
                                  Sparkline utilization chart + a 4-tile stat strip (StatTile item VMs).
                                  Fills the viewport via ISelfScrollingPage, like File Explorer. All five
                                  resources (CPU/Memory/Disk/GPU/Ethernet) subscribe to the shared

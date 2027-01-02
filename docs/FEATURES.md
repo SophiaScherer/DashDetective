@@ -1857,6 +1857,13 @@ toolbar Refresh dropped the selection back to the CPU. It matches by device id n
 disk-activity switch and every GPU the one GPU switch, exactly as the watcher reads them; the adapter row
 holds none and the bell hides itself, so the link sits where it always did. Written up under *Settings → Alert bells*.
 
+**The detail pane fits the page at the 640 window minimum.** Its column's `MinWidth` is 220, so nothing
+inside it may insist on more: the jump link's label trims (the lead is built from `DockPanel`s, since a
+horizontal `StackPanel` measures unbounded), the Overall / Per core toggle drops under the chart caption
+when the two do not fit and stacks its segments when they cannot sit side by side, and the GPU details card
+gets its 320 width from a spacer inside it rather than a `MinWidth`, which would hold in a narrower pane and
+cut the values off.
+
 ## Toolkit (shown as Utilities)
 
 Designed as a **"Commands"** tab, built as **Toolkit**, and renamed **Utilities** in the UI (work item
